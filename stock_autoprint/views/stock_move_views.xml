@@ -17,10 +17,10 @@
         <field name="arch" type="xml">
             <field name="lot_id" position="after">
                 <field name="has_tracking" invisible="1"/>
-                <field name="split_lot_id" attrs="{'readonly': [('in_entire_package', '=', True)]}" invisible="not context.get('show_lots_m2o')" domain="[('product_id', '=', parent.product_id)]" groups="stock.group_production_lot" context="{'default_product_id': parent.product_id, 'active_picking_id': picking_id, 'default_range_qty': product_uom_qty}"/>
+                <field name="split_lot_id" attrs="{'readonly': [('has_tracking', '=', 'serialrange')]}" invisible="not context.get('show_lots_m2o')" domain="[('product_id', '=', parent.product_id)]" groups="stock.group_production_lot" context="{'default_product_id': parent.product_id, 'active_picking_id': picking_id, 'default_range_qty': product_uom_qty}"/>
             </field>
             <field name="lot_id" position="attributes">
-                <attribute name="attrs">{'readonly': ['|', ('in_entire_package', '=', True), ('has_tracking', '=', 'serialrange')]}</attribute>
+                <attribute name="attrs">{'readonly': [('has_tracking', '=', 'serialrange')]}</attribute>
             </field>
             <field name="qty_done" position="before">
                 <field name="package_qty"/>

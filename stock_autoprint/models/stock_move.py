@@ -23,6 +23,7 @@ class StockMove(models.Model):
     def _split_move_line(self):
         ctx = self.env.context.copy()
         ctx.update(dict(force_split=True))
+        operation_ids = False
         for pick in self.picking_id.filtered(lambda p: p.state not in ('done', 'cancel')):
             operations = pick.move_line_ids.filtered(lambda o: o.product_uom_qty > 0.0 and o.qty_done > 0 and not o.split_line)
             operation_ids = self.env['stock.move.line']
@@ -63,7 +64,7 @@ class StockMove(models.Model):
                                 break
                         else:
                             lot_id = lot_id or operation.split_lot_id
-                            result_package_id = result_package_id or operation.result_package_id
+                            result_package_id = result_package_id or operation.result_package_id.id
                             owner_id = owner_id or operation.owner_id
                             done_to_keep = done_to_keep or operation.qty_done
 
