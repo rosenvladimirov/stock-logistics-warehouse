@@ -1,0 +1,281 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* stock_level_import
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 11.0+e-20190711\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-08-01 07:55+0000\n"
+"PO-Revision-Date: 2019-08-01 07:55+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:223
+#, python-format
+msgid "%s, the import of ORM fields of type '%s' is not supported"
+msgstr "%s, the import of ORM fields of type '%s' is not supported"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:184
+#, python-format
+msgid "%s, undefined field '%s' found while importing inventory lines"
+msgstr "%s, undefined field '%s' found while importing inventory lines"
+
+#. module: stock_level_import
+#: selection:stock.level.import,csv_separator:0
+#: selection:stock.level.import,decimal_separator:0
+msgid ", (comma)"
+msgstr ", (comma)"
+
+#. module: stock_level_import
+#: selection:stock.level.import,decimal_separator:0
+msgid ". (dot)"
+msgstr ". (dot)"
+
+#. module: stock_level_import
+#: selection:stock.level.import,csv_separator:0
+msgid "; (semicolon)"
+msgstr "; (semicolon)"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_csv_separator
+msgid "CSV Separator"
+msgstr "CSV Separator"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form
+msgid "Cancel"
+msgstr "Cancel"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form_result
+msgid "Close"
+msgstr "Κλείσιμο"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_codepage
+msgid "Code Page"
+msgstr "Code Page"
+
+#. module: stock_level_import
+#: model:ir.model.fields,help:stock_level_import.field_stock_level_import_codepage
+msgid "Code Page of the system that has generated the csv file.\n"
+"E.g. Windows-1252, utf-8"
+msgstr "Code Page of the system that has generated the csv file.\n"
+"E.g. Windows-1252, utf-8"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_create_uid
+msgid "Created by"
+msgstr "Δημιουργήθηκε από"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_create_date
+msgid "Created on"
+msgstr "Δημιουργήθηκε στις"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_decimal_separator
+msgid "Decimal Separator"
+msgstr "Διαχωριστικό Δεκαδικών"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_dialect
+msgid "Dialect"
+msgstr "Dialect"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_display_name
+msgid "Display Name"
+msgstr "Εμφάνιση Ονόματος"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:168
+#, python-format
+msgid "Duplicate header field '%s' found !\n"
+"Please correct the input file."
+msgstr "Duplicate header field '%s' found !\n"
+"Please correct the input file."
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:233
+#, python-format
+msgid "Error when processing line '%s'"
+msgstr "Error when processing line '%s'"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:409
+#, python-format
+msgid "Error while processing line '%s' :\n"
+"%s"
+msgstr "Error while processing line '%s' :\n"
+"%s"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_stock_level_data
+msgid "File"
+msgstr "Αρχείο"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_stock_level_fname
+msgid "Filename"
+msgstr "Όνομα αρχείου"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_id
+msgid "ID"
+msgstr "Κωδικός"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/models/stock_inventory.py:17
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form_result
+#, python-format
+msgid "Import File"
+msgstr "Import File"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:448
+#, python-format
+msgid "Import File result"
+msgstr "Import File result"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.view_inventory_form
+msgid "Import Inventory Lines from csv File"
+msgstr "Import Inventory Lines from csv File"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.view_inventory_form
+msgid "Import Lines"
+msgstr "Import Lines"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:249
+#, python-format
+msgid "Incorrect value '%s' for field '%s' of type Integer !"
+msgstr "Incorrect value '%s' for field '%s' of type Integer !"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:282
+#, python-format
+msgid "Incorrect value '%s' for field '%s' of type Many2One !\n"
+"You should specify the database key or contact your IT department to add support for this field."
+msgstr "Incorrect value '%s' for field '%s' of type Many2One !\n"
+"You should specify the database key or contact your IT department to add support for this field."
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:267
+#, python-format
+msgid "Incorrect value '%s' for field '%s' of type Numeric !"
+msgstr "Incorrect value '%s' for field '%s' of type Numeric !"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_lines
+msgid "Input Lines"
+msgstr "Input Lines"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:311
+#, python-format
+msgid "Invalid location '%s' !"
+msgstr "Invalid location '%s' !"
+
+#. module: stock_level_import
+#: model:ir.model,name:stock_level_import.model_stock_inventory
+msgid "Inventory"
+msgstr "Αποθήκη"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import___last_update
+msgid "Last Modified on"
+msgstr "Τελευταία τροποποίηση στις"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_write_uid
+msgid "Last Updated by"
+msgstr "Τελευταία Ενημέρωση από"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_write_date
+msgid "Last Updated on"
+msgstr "Τελευταία Ενημέρωση στις"
+
+#. module: stock_level_import
+#: model:ir.model.fields,field_description:stock_level_import.field_stock_level_import_note
+msgid "Log"
+msgstr "Καταγραφή"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:307
+#, python-format
+msgid "Multiple locations found that match with '%s' !"
+msgstr "Multiple locations found that match with '%s' !"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:331
+#, python-format
+msgid "Multiple products with Internal Reference or Name '%s' found !"
+msgstr "Multiple products with Internal Reference or Name '%s' found !"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:114
+#, python-format
+msgid "No header line found in the input file !"
+msgstr "No header line found in the input file !"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:327
+#, python-format
+msgid "Product '%s' not found !"
+msgstr "Product '%s' not found !"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form_result
+msgid "Results :"
+msgstr "Results :"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form
+msgid "Select your file :"
+msgstr "Select your file :"
+
+#. module: stock_level_import
+#: model:ir.model,name:stock_level_import.model_stock_level_import
+msgid "Stock level Import"
+msgstr "Stock level Import"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:369
+#, python-format
+msgid "The '%s' field is a required field that must be correctly set."
+msgstr "The '%s' field is a required field that must be correctly set."
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:350
+#, python-format
+msgid "Unit of Measure with name '%s' not found !"
+msgstr "Unit of Measure with name '%s' not found !"
+
+#. module: stock_level_import
+#: code:addons/stock_level_import/wizard/import_stock_level.py:408
+#, python-format
+msgid "Wrong Code Page"
+msgstr "Wrong Code Page"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form
+msgid "_Import"
+msgstr "Ει_σαγωγή"
+
+#. module: stock_level_import
+#: model:ir.ui.view,arch_db:stock_level_import.stock_level_import_view_form
+msgid "or"
+msgstr "ή"
+
