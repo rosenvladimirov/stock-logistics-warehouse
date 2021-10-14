@@ -108,6 +108,9 @@ class Picking(models.Model):
                     operation_ids.write({'result_package_id': package.id})
         return package
 
+    def _prepare_stock_move_line_package_data(self, vals, quant, package):
+        return vals
+
     def prepare_stock_move_line_package_data(self, picking_id, package, location_id=False, location_dest_id=False, quant_ids=False, owner_id=False, result_package_id=False):
         res = []
         res_stock_move_line = {}
@@ -119,7 +122,7 @@ class Picking(models.Model):
             picking_type_lots = (self.picking_type_id.use_create_lots or self.picking_type_id.use_existing_lots)
             for quant in curr_quant_ids:
                 qty = quant.quantity
-                stock_move_line = self.env['stock.move.line'].new({
+                vals = {
                     'picking_id': picking_id,
                     'product_id': quant.product_id.id,
                     'product_uom_id': quant.product_uom_id.id,
@@ -133,29 +136,34 @@ class Picking(models.Model):
                     'ordered_qty': (quant.product_id.tracking == 'none' and picking_type_lots) and qty or quant.lot_id and qty or 0.0,
                     #'product_uom_qty': quant.lot_id and qty or 0.0,
                     'date': fields.datetime.now(),
-                })
+                }
+                stock_move_line = self.env['stock.move.line'].new(self._prepare_stock_move_line_package_data(vals, quant, package))
                 if not res_stock_move_line.get(quant.product_id):
                     res_stock_move_line[quant.product_id] = []
                 res_stock_move_line[quant.product_id].append((0, 0, stock_move_line._convert_to_write(stock_move_line._cache)))
 
         for product, lines in groupby(curr_quant_ids, lambda l: l.product_id):
             qty = sum([x.quantity for x in lines])
-            move = self.prepare_stock_move_package_data(picking_id, product, qty, package, location_id=location_id, location_dest_id=location_dest_id)
+            move = self.prepare_stock_move_package_data(picking_id, product, qty, package_id=package, location_id=location_id, location_dest_id=location_dest_id)
             if res_stock_move_line.get(product, False):
                 move['move_line_ids'] = res_stock_move_line[product]
             res.append((0, 0, move._convert_to_write(move._cache)))
         return res
 
-    def prepare_stock_move_package_data(self, picking_id, product, qty, package, old_qty=0, location_id=False, location_dest_id=False):
-        oring = _('PKG/%s' % package.name)
+    def prepare_stock_move_package_data(self, picking_id, product, qty, package_id=False, old_qty=0, location_id=False, location_dest_id=False):
+        origin = ''
+        if package_id:
+            origin = _('PKG/%s' % package_id.name)
+        # else:
+        #     origin = _('PKG/%s' % picking_id.name)
         name = '%s%s/%s>%s' % (
-                oring,
+                origin,
                 product.code and '/%s: ' % product.code or '/',
                 location_id and location_id.name or self.location_id.name, self.location_dest_id.name)
         stock_move = self.env['stock.move'].new({
             'picking_id': picking_id,
             'name': name,
-            'origin': oring,
+            'origin': origin,
             'location_id': location_id and location_id.id or self.location_id.id,
             'location_dest_id': location_dest_id and location_dest_id.id or self.location_dest_id.id,
             'product_id': product.id,

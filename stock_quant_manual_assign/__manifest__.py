@@ -18,6 +18,7 @@
     "website": "https://odoo-community.org",
     "depends": [
         "stock",
+        # "sale_product_set",
     ],
     "data": [
         "wizard/assign_manual_quants_view.xml",

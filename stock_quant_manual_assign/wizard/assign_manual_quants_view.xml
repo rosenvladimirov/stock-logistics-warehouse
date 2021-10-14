@@ -18,8 +18,15 @@
                     </tree>
                 </field>
                 <group col='4' colspan="4">
-                    <field name="use_package_id" domain="[('id', 'in', used_package_ids)]"/>
                     <field name="move_qty" colspan="2" readonly="1"/>
+                    <field name="move_location_id" invisible="1"/>
+                    <separator string="Filters" colspan="4"/>
+                    <field name="filter_owner_id"/>
+                    <field name="filter_location_id" domain="[('id', 'child_of', move_location_id)]"/>
+                    <field name="filter_package_id"/>
+                    <separator string="use in" colspan="4"/>
+                    <field name="use_package_id" domain="[('id', 'in', used_package_ids)]"/>
+<!--                    <field name="product_set_id" context="{'company_test': True}"/>-->
                     <field name="lines_qty" invisible="1" />
                     <field name="move_id" invisible="1"/>
                     <field name="used_package_ids" widget="one2many_selection" invisible="1"/>

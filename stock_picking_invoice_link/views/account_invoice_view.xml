@@ -16,7 +16,7 @@
                 </page>
                 <page string="Detailed Operations" name="operations" attrs="{'invisible': [('has_move_lines','=',False)]}">
                     <field name="move_lines" readonly="1">
-                        <tree editable="bottom" decoration-muted="(state == 'done' and is_locked == True)" decoration-danger="qty_done&gt;product_uom_qty and state!='done'" decoration-success="qty_done==product_uom_qty and state!='done'">
+                        <tree editable="bottom" decoration-muted="(state == 'done' and is_locked == True)" decoration-danger="qty_done&gt;product_uom_qty and state != 'done'" decoration-success="qty_done==product_uom_qty and state != 'done'">
                             <field name="product_id" required="1" attrs="{'readonly': ['|', ('state', '=', 'done'), ('move_id', '!=', False)]}"/>
                             <field name="move_id" invisible="1"/>
                             <field name="in_entire_package" invisible="1"/>

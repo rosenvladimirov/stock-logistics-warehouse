@@ -43,13 +43,22 @@ class AssignManualQuants(models.TransientModel):
                             digits=dp.get_precision('Product Unit of Measure'))
     quants_lines = fields.One2many('assign.manual.quants.lines',
                                    'assign_wizard', string='Quants')
+    #saved_lines = fields.One2many('assign.manual.quants.lines',
+    #                               'assign_wizard', string='Quants')
     move_id = fields.Many2one(
         comodel_name='stock.move',
         string='Move',
     )
+    move_location_id = fields.Many2one('stock.location', related="move_id.location_id")
     owner_id = fields.Many2one(comodel_name='res.partner', string='Owner', readonly=True, groups="stock.group_tracking_owner",)
+    # product_set_id = fields.Many2one('product.set', string='Product Set', ondelete='restrict')
     use_package_id = fields.Many2one('stock.quant.package', string="Choice target package")
     used_package_ids = fields.One2many("stock.quant.package", compute="_compute_used_package_ids")
+
+    filter_mode = fields.Integer()
+    filter_location_id = fields.Many2one('stock.location', 'Choice location')
+    filter_owner_id = fields.Many2one('res.partner', 'Choice The owner')
+    filter_package_id = fields.Many2one('stock.quant.package', 'Choice package')
 
     @api.depends('move_id')
     def _compute_used_package_ids(self):
@@ -57,10 +66,6 @@ class AssignManualQuants(models.TransientModel):
             packages = record.move_id.move_line_ids.mapped("result_package_id")
             #_logger.info("PACKAGE %s:%s" % (packages, record.move_id))
             record.used_package_ids = packages
-
-    def _assign_quants(self, ml):
-        if self.use_package_id and not ml.result_package_id:
-            ml.result_package_id = self.use_package_id
 
     @api.multi
     def assign_quants(self):
@@ -71,20 +76,82 @@ class AssignManualQuants(models.TransientModel):
         # Auto-fill all lines as done
         for ml in move.move_line_ids:
             ml.qty_done = ml.product_qty
-            self._assign_quants(ml)
+            if self.use_package_id and not ml.result_package_id:
+                ml.result_package_id = self.use_package_id
         move._recompute_state()
         move.mapped('picking_id')._compute_state()
         return {}
 
+    @api.onchange('filter_owner_id','filter_package_id', 'filter_location_id')
+    def _onchange_filters(self):
+        filter_mode = 0
+        domain = []
+
+        if self.filter_owner_id and not self.filter_location_id and not self.filter_package_id:
+            filter_mode = 1
+        elif self.filter_owner_id and self.filter_location_id and not self.filter_package_id:
+            filter_mode = 4
+        elif self.filter_owner_id and self.filter_location_id and self.filter_package_id:
+            filter_mode = 6
+
+        if self.filter_location_id and not self.filter_owner_id and not self.filter_package_id:
+            filter_mode = 2
+            #_logger.info("FILTERS %s:%s" % (self.quants_lines, self.quants_lines.filtered(lambda r: r.location_id == self.filter_location_id)))
+        elif self.filter_location_id and self.filter_owner_id and not self.filter_package_id:
+            filter_mode = 4
+        elif self.filter_location_id and self.filter_owner_id and self.filter_package_id:
+            filter_mode = 6
+
+        if self.filter_package_id and not self.filter_location_id and not self.filter_owner_id:
+            filter_mode = 3
+        if self.filter_package_id and self.filter_location_id and not self.filter_owner_id:
+            filter_mode = 5
+        if self.filter_package_id and self.filter_location_id and self.filter_owner_id:
+            filter_mode = 6
+
+        if filter_mode != self.filter_mode:
+            self.filter_mode = filter_mode
+            if filter_mode == 1:
+                domain = [('owner_id', '=', self.filter_owner_id.id)]
+            elif filter_mode == 2:
+                domain = [('location_id', '=', self.filter_location_id.id)]
+            elif filter_mode == 3:
+                domain = [('package_id', '=', self.filter_package_id.id)]
+            elif filter_mode == 4:
+                domain = [('owner_id', '=', self.filter_owner_id.id), ('location_id', '=', self.filter_location_id.id)]
+            elif filter_mode == 5:
+                domain = [('location_id', '=', self.filter_location_id.id), ('package_id', '=', self.filter_package_id.id)]
+            elif filter_mode == 6:
+                domain = [('owner_id', '=', self.filter_owner_id.id), ('location_id', '=', self.filter_location_id.id), ('package_id', '=', self.filter_package_id.id)]
+        return {'domain': {'quants_lines': domain}}
+
     @api.model
-    def default_get(self, fields):
-        res = super(AssignManualQuants, self).default_get(fields)
-        move = self.env['stock.move'].browse(self.env.context['active_id'])
-        available_quants = self.env['stock.quant'].search([
-            ('location_id', 'child_of', move.location_id.id),
-            ('product_id', '=', move.product_id.id),
-            ('quantity', '>', 0),
-        ])
+    def default_get(self, fields_list):
+        res = super(AssignManualQuants, self).default_get(fields_list)
+        if self.move_id:
+            move = self.move_id
+        elif self.env.context.get('sale_move_ids'):
+            # _logger.info("LINES %s" % self.env.context['sale_move_ids'])
+            move = self.env['stock.move'].browse([self.env.context['sale_move_ids']])
+        else:
+            move = self.env['stock.move'].browse(self.env.context['active_id'])
+        domain = [
+                ('location_id', 'child_of', move.location_id.id),
+                ('product_id', '=', move.product_id.id),
+                ('quantity', '>', 0),
+            ]
+        if self.filter_location_id:
+            domain = [
+                ('location_id', '=', self.filter_location_id.id),
+                ('product_id', '=', move.product_id.id),
+                ('quantity', '>', 0),
+            ]
+        if self.filter_owner_id:
+            domain = [('owner_id', '=', self.filter_owner_id.id)] + domain
+        if self.filter_package_id:
+            domain = [('package_id', '=', self.filter_package_id.id)] + domain
+
+        available_quants = self.env['stock.quant'].search(domain)
         quants_lines = []
         for quant in available_quants:
             line = {}
@@ -144,6 +211,7 @@ class AssignManualQuantsLines(models.TransientModel):
         readonly=True,
         groups="stock.group_tracking_owner",
     )
+
     # This is not correctly shown as related or computed, so we make it regular
     on_hand = fields.Float(
         readonly=True,
@@ -207,9 +275,8 @@ class AssignManualQuantsLines(models.TransientModel):
                 move.product_id, self.location_id, lot_id=self.lot_id,
                 package_id=self.package_id, owner_id=self.assign_wizard.owner_id and self.assign_wizard.owner_id or self.owner_id,
             )
-            if float_compare(
-                available_quantity, 0.0, precision_digits=precision_digits
-            ) <= 0:
+            _logger.info("QTY %s=%s:%s:%s:%s" % (available_quantity, move.product_id, self.lot_id, self.package_id, self.assign_wizard.owner_id and self.assign_wizard.owner_id or self.owner_id))
+            if float_compare(available_quantity, 0.0, precision_digits=precision_digits) <= 0:
                 return
             move._update_reserved_quantity(
                 self.qty, available_quantity, self.location_id,

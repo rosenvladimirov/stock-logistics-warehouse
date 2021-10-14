@@ -7,8 +7,8 @@
 from odoo import fields, models, api, _
 
 
-class AccountInvoiceLine(models.Model):
-    _inherit = 'account.invoice.line'
+class AccountInvoice(models.Model):
+    _inherit = "account.invoice"
 
     picking_ids = fields.Many2many(
         comodel_name='stock.picking',
@@ -31,14 +31,14 @@ class AccountInvoiceLine(models.Model):
         self.has_move_lines = len(self.move_lines.ids) > 0
 
     @api.one
-    @api.depends('invoice_line_ids', 'invoice_line_ids.move_line_ids', 'picking_ids')
+    @api.depends('invoice_line_ids')
     def _compute_move_lines(self):
         for line in self.invoice_line_ids:
             for move_line in line.move_line_ids:
                 self.move_lines |= move_line.move_line_ids
 
     @api.one
-    @api.depends('invoice_line_ids', 'invoice_line_ids.move_line_ids')
+    @api.depends('invoice_line_ids')
     def _compute_stock_move_ids(self):
         for line in self.invoice_line_ids:
             for move_line in line.move_line_ids:

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import random
 from odoo import api, fields, models, _
 from odoo.tools.float_utils import float_compare, float_is_zero, float_round
 from odoo.exceptions import UserError
@@ -30,71 +31,172 @@ class StockMove(models.Model):
     #        line.mapped('package_id').mapped('quant_ids').filtered(lambda r: r.product_id.id == line.product_id.id).write({'package_id': False})
     #    return moves_todo
 
-    def _split_move_line(self):
+    def _get_data_stock_quant_package(self, operation):
+        return {'type': 'package',
+                'color': random.choice([x for x in range(1,10)]),}
+
+
+    def _update_reserved_quantity_split(self, need, available_quantity, location_id, vals, lot_id=None, package_id=None, owner_id=None, update=False, strict=True):
+        """ Create or update move lines.
+        """
+        self.ensure_one()
+        res = self.env['stock.move.line']
+        if not lot_id:
+            lot_id = self.env['stock.production.lot']
+        if not package_id:
+            package_id = self.env['stock.quant.package']
+        if not owner_id:
+            owner_id = self.env['res.partner']
+
+        taken_quantity = min(available_quantity, need)
+
+        # `taken_quantity` is in the quants unit of measure. There's a possibility that the move's
+        # unit of measure won't be respected if we blindly reserve this quantity, a common usecase
+        # is if the move's unit of measure's rounding does not allow fractional reservation. We chose
+        # to convert `taken_quantity` to the move's unit of measure with a down rounding method and
+        # then get it back in the quants unit of measure with an half-up rounding_method. This
+        # way, we'll never reserve more than allowed. We do not apply this logic if
+        # `available_quantity` is brought by a chained move line. In this case, `_prepare_move_line_vals`
+        # will take care of changing the UOM to the UOM of the product.
+        if not strict:
+            taken_quantity_move_uom = self.product_id.uom_id._compute_quantity(taken_quantity, self.product_uom, rounding_method='DOWN')
+            taken_quantity = self.product_uom._compute_quantity(taken_quantity_move_uom, self.product_id.uom_id, rounding_method='HALF-UP')
+
+        quants = []
+
+        if self.product_id.tracking == 'serial':
+            rounding = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+            if float_compare(taken_quantity, int(taken_quantity), precision_digits=rounding) != 0:
+                taken_quantity = 0
+
+        if self.product_id.tracking == 'none' or update:
+            vals.update(self._prepare_move_line_vals(quantity=taken_quantity))
+            vals.update({'location_id': location_id and location_id.id or False,
+                         'lot_id': lot_id and lot_id.id or False,
+                         'result_package_id': package_id and package_id.id or False,
+                         'owner_id': owner_id and owner_id.id or False,
+                         })
+            if not update:
+                _logger.info("VALS %s" % vals)
+                res |= self.env['stock.move.line'].create(vals)
+            else:
+                res |= self.env['stock.move.line'].write(vals)
+            return res
+
+        try:
+            if not float_is_zero(taken_quantity, precision_rounding=self.product_id.uom_id.rounding):
+                quants = self.env['stock.quant']._update_reserved_quantity(
+                    self.product_id, location_id, taken_quantity, lot_id=lot_id,
+                    package_id=package_id, owner_id=owner_id, strict=strict
+                )
+        except UserError:
+            taken_quantity = 0
+
+        # Find a candidate move line to update or create a new one.
+        for reserved_quant, quantity in quants:
+            if self.product_id.tracking == 'serial':
+                for i in range(0, int(quantity)):
+                    vals.update(self._prepare_move_line_vals(quantity=1, reserved_quant=reserved_quant))
+                    res |= self.env['stock.move.line'].create(vals)
+            else:
+                vals.update(self._prepare_move_line_vals(quantity=quantity, reserved_quant=reserved_quant))
+                res |= self.env['stock.move.line'].create(vals)
+        return res
+
+    def _split_move_line(self, start=0):
         ctx = self.env.context.copy()
         ctx.update(dict(force_split=True))
-        operation_ids = False
+        operation_to_delete_ids = self.env['stock.move.line']
+
         for pick in self.picking_id.filtered(lambda p: p.state not in ('done', 'cancel')):
-            operations = pick.move_line_ids.filtered(lambda o: o.product_uom_qty > 0.0 and o.qty_done > 0 and not o.split_line)
-            operation_ids = self.env['stock.move.line']
+            operations = pick.move_line_ids.filtered(lambda o: o.qty_done > 0 and not o.split_line)
+            taken_quantity = self.env['stock.move.line']
+            #_logger.info("SPLIT INSIDE %s:%s::%s" % (operations, pick, operations.mapped('product_id')))
             if operations:
                 for operation in operations:
-                    lot_id = False
-                    result_package_id = False
-                    owner_id = False
                     done_to_keep = False
                     current_qty_done = 0.0
-                    total_qty_done = operation.product_uom_qty
-                    for line in range(0, operation.package_qty):
-                        current_qty_done += operation.qty_done
-                        quantity_left_todo = float_round(
-                            operation.product_uom_qty - operation.qty_done,
-                            precision_rounding=operation.product_uom_id.rounding,
-                            rounding_method='UP')
-                        if operation.product_id.product_tmpl_id.auto_packing and not operation.result_package_id:
-                            package = self.env['stock.quant.package'].create({})
-                            result_package_id = package.id
-                        else:
-                            package = False
-                            result_package_id = False
-                        if float_compare(operation.qty_done, operation.product_uom_qty, precision_rounding=operation.product_uom_id.rounding) >= 0:
-                            operation_ids |= operation
-                            # Write rest
-                            if float_compare(current_qty_done, total_qty_done, precision_rounding=operation.product_uom_id.rounding) == 0:
-                                done_to_keep = done_to_keep or operation.qty_done
-                                operation.write({'product_uom_qty': done_to_keep, 'qty_done': done_to_keep, 'package_qty': 1.0,
-                                                 'sequence': line + 1,
-                                                 'split_lot_id': False, 'split_line': True})
-                                break
-                            elif float_compare(current_qty_done, total_qty_done, precision_rounding=operation.product_uom_id.rounding) > 0:
-                                operation.write({'product_uom_qty': operation.qty_done - (current_qty_done-total_qty_done),
-                                                 'qty_done': operation.qty_done - (current_qty_done-total_qty_done), 'package_qty': 0,
-                                                 'sequence': line + 1,
-                                                 'lot_id': lot_id and lot_id.id or False, 'result_package_id': result_package_id, 'split_lot_id': False})
-                                break
-                        else:
-                            lot_id = lot_id or operation.split_lot_id
-                            result_package_id = result_package_id or operation.result_package_id.id
-                            owner_id = owner_id or operation.owner_id
-                            done_to_keep = done_to_keep or operation.qty_done
+                    operation_to_delete_ids |= operation
+                    total_qty_done = self.product_uom_qty - self.quantity_done
+                    #_logger.info("QTY %s:%s" % (self.product_uom_qty, self.quantity_done))
+                    if total_qty_done > 0:
+                        lot_id = operation.split_lot_id
+                        result_package_id = operation.result_package_id
+                        owner_id = operation.owner_id
+                        package_qty = operation.package_qty
+                        qty_done = operation.qty_done
+                        operation.write({'qty_done': 0.0, 'product_uom_qty': 0.0, 'lot_id': False, 'split_lot_id': False, 'ordered_qty': operation.ordered_qty - qty_done})
+                        reserved_availability = self.reserved_availability
+                        line_row = start
+                        for line in range(0, package_qty):
+                            line_row += 1
+                            quantity_left_todo = float_round(
+                                total_qty_done - current_qty_done,
+                                precision_rounding=operation.product_uom_id.rounding,
+                                rounding_method='UP')
+                            if operation.product_id.product_tmpl_id.auto_packing and not operation.result_package_id:
+                                vals = self._get_data_stock_quant_package(operation)
+                                #_logger.info("NEW PACKAGE VALS %s" % vals)
+                                package = self.env['stock.quant.package'].create(vals)
+                                result_package_id = package
+                            else:
+                                result_package_id = False
+                            operation.write({'result_package_id': False, 'sequence': line_row})
+                            #_logger.info("DATA tot:%s::%s::%s::%s::%s::%s>%s" % (self.product_uom_qty - self.quantity_done, operation.product_id.name, operation.location_id, lot_id, result_package_id, owner_id, operation))
+                            if float_compare(current_qty_done, total_qty_done, precision_rounding=operation.product_uom_id.rounding) >= 0:
+                                if float_compare(current_qty_done, total_qty_done, precision_rounding=operation.product_uom_id.rounding) == 0:
+                                    done_to_keep = done_to_keep or qty_done
+                                    res = {
+                                        'qty_done': qty_done,
+                                        'split_line': True,
+                                        'split_lot_id': False,
+                                        'package_qty': 0.0,
+                                        'sequence': operation.sequence,
+                                        'ordered_qty': qty_done,
+                                    }
+                                    taken_quantity = self.with_context(ctx)._update_reserved_quantity_split(qty_done, done_to_keep, operation.location_id, res,
+                                            lot_id=lot_id, package_id=result_package_id,
+                                            owner_id=owner_id,
+                                            strict=True,
+                                        )
 
-                            # Force Update before to write
-                            new_operation = operation.with_context(ctx).copy(
-                                default={'product_uom_qty': 0, 'qty_done': operation.qty_done, 'split_line': True, 'split_lot_id': False, 'sequence': operation.sequence})
-                            # Now write the last separated quantity and remove all data for lots and packages
-                            operation.write({'qty_done': operation.qty_done if line+1 < operation.package_qty else 0.0,
-                                             'package_qty': operation.package_qty if line+1 < operation.package_qty else 0.0,
-                                             'sequence': line + 1,
-                                             'lot_id': False, 'result_package_id': False, 'split_lot_id': False})
-                            operation.write({'product_uom_qty': quantity_left_todo})
-                            new_operation.write({'product_uom_qty': done_to_keep, 'lot_id': lot_id and lot_id.id or False, 'package_qty': 1.0,
-                                                 'result_package_id': result_package_id,
-                                                 'sequence': line+1,
-                                                 'owner_id': owner_id and owner_id.id or False})
-                            operation_ids |= new_operation
+                                elif float_compare(current_qty_done, total_qty_done, precision_rounding=operation.product_uom_id.rounding) > 0:
+                                    quantity = qty_done - (current_qty_done-total_qty_done)
+                                    res = {
+                                        'qty_done': quantity,
+                                        'split_line': True,
+                                        'split_lot_id': False,
+                                        'package_qty': 0.0,
+                                        'sequence': operation.sequence,
+                                        'ordered_qty': quantity,
+                                    }
+                                    taken_quantity = self.with_context(ctx)._update_reserved_quantity_split(quantity, quantity, operation.location_id, res,
+                                            lot_id=lot_id, package_id=result_package_id,
+                                            owner_id=owner_id,
+                                            strict=True
+                                        )
+
+                            else:
+                                done_to_keep = done_to_keep or qty_done
+                                res = {
+                                    'qty_done': qty_done,
+                                    'split_line': True,
+                                    'split_lot_id': False,
+                                    'package_qty': 0.0,
+                                    'sequence': operation.sequence,
+                                    'ordered_qty': qty_done,
+                                }
+                                taken_quantity = self.with_context(ctx)._update_reserved_quantity_split(qty_done, done_to_keep, operation.location_id, res,
+                                        lot_id=lot_id, package_id=result_package_id,
+                                        owner_id=owner_id,
+                                        strict=True
+                                    )
+
+                            #_logger.info("NEW ROW %s=>%s:%s:%s:%s:seq=%s::%s == %s" % (operation.product_id.name, line + 1, quantity_left_todo, done_to_keep, qty_done, taken_quantity, current_qty_done, total_qty_done))
+                            current_qty_done += qty_done
             else:
                 raise UserError(_('Please process reserve some quantity!'))
-        return operation_ids
+        return self.move_line_ids - operation_to_delete_ids, operation_to_delete_ids
 
     def action_split_row(self):
         res = self._split_move_line()

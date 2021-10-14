@@ -6,8 +6,45 @@
         <field name="inherit_id" ref="stock_autoprint.view_picking_form" />
         <field name="arch" type="xml">
             <xpath expr="//div[@name='buttons_picking']" position="inside">
-                <button class="btn btn-sm btn-default oe_highlight" name="%(act_open_wizard_stock_picking_internal_import)d" type="action" string="Add from Picking" attrs="{'invisible': [('state', 'in', ('done', 'cancel'))]}"/>
+                <button class="btn btn-sm btn-default oe_highlight"
+                        name="%(act_open_wizard_stock_picking_internal_import)d"
+                        type="action"
+                        string="Add from Picking"
+                        attrs="{'invisible': [('state', 'in', ('done', 'cancel'))]}"/>
             </xpath>
+        </field>
+    </record>
+    <record id="sale_product_set.view_picking_btn_form" model="ir.ui.view">
+        <field name="name">stock.picking.form</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_autoprint.view_picking_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='buttons_picking']" position="inside">
+                <field name="has_sets" invisible="1"/>
+                <button class="btn btn-sm btn-default oe_highlight"
+                        type="action"
+                        name="%(sale_product_set.act_open_wizard_product_set_add)d"
+                        attrs="{'invisible': [('show_operations', '=', False), ('state','not in',('draft','sent')), ('has_sets', '=', True)]}"
+                        context="{'force_mode': 'picking', 'company_test': True}"
+                        string="Add set"/>
+                <button
+                        class="btn btn-sm btn-default oe_highlight"
+                        name="action_split_pset_row"
+                        string="Split by Sets"
+                        type="object"
+                        attrs="{'invisible': [('show_operations', '=', False), ('state','not in', ('assigned')), ('picking_type_code', 'in', ('internal', 'incoming'))]}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="sale_product_set.view_stock_move_operations" model="ir.ui.view">
+        <field name="name">stock.move.line.operations.tree</field>
+        <field name="model">stock.move.line</field>
+        <field name="priority">1000</field>
+        <field name="inherit_id" ref="stock.view_stock_move_line_operation_tree" />
+        <field name="arch" type="xml">
+            <field name="result_package_id" position="after">
+                <field name="product_set_id" groups="base.group_no_one" context="{'company_test': True}"/>
+            </field>
         </field>
     </record>
 </odoo>

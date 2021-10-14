@@ -9,6 +9,9 @@ class SaleOrder(models.Model):
 
     location_src_id = fields.Many2one('stock.location', 'Source Location', help="Source location is action=move")
 
+    def _prepare_sale_order_line_package_data(self, vals, package, product, lines):
+        return vals
+
     def prepare_sale_order_line_package_data(self, order_id, package, package_qty, old_qty=0.0, quant_ids=False):
         res = []
         sequence = 0
@@ -16,13 +19,14 @@ class SaleOrder(models.Model):
         for product, lines in groupby(curr_quant_ids, lambda l: l.product_id):
             qty = sum([x.quantity for x in lines])
             sequence += 1
-            sale_line = self.env['sale.order.line'].new({
+            vals = {
                 'order_id': order_id,
                 'product_id': product.id,
                 'product_uom_qty': package_qty*qty + old_qty,
                 'product_uom': product.uom_id.id,
                 'sequence': sequence,
-            })
+            }
+            sale_line = self.env['sale.order.line'].new(self._prepare_sale_order_line_package_data(vals, package, product, lines))
             sale_line.product_id_change()
             res.append((0, 0, sale_line._convert_to_write(sale_line._cache)))
         return res

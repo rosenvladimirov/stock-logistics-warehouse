@@ -4,7 +4,7 @@
 
 from odoo import _, api, fields, models
 from odoo.addons import decimal_precision as dp
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from odoo.tools import float_compare
 
 import logging
@@ -38,13 +38,25 @@ class StockMoveLocationWizardLine(models.TransientModel):
         string='Product Unit of Measure',
         comodel_name='product.uom',
     )
+    package_id = fields.Many2one(
+        comodel_name='stock.quant.package', string='Package',
+        groups="stock.group_tracking_lot"
+    )
     lot_id = fields.Many2one(
         string='Lot/Serial Number',
         comodel_name='stock.production.lot',
         domain="[('product_id','=',product_id)]"
     )
+    product_set_id = fields.Many2one(
+        string='Product Set',
+        comodel_name='product.set',
+        ondelete='restrict')
     move_quantity = fields.Float(
         string="Quantity to move",
+        digits=dp.get_precision('Product Unit of Measure'),
+    )
+    pset_move_quantity = fields.Float(
+        string="Product set Quantity to move",
         digits=dp.get_precision('Product Unit of Measure'),
     )
     max_quantity = fields.Float(
@@ -54,6 +66,11 @@ class StockMoveLocationWizardLine(models.TransientModel):
     custom = fields.Boolean(
         string="Custom line",
         default=True,
+    )
+    lot_ids = fields.One2many(
+        string='Available Lot/Serial Number',
+        comodel_name='stock.production.lot',
+        compute="_compute_lot_ids",
     )
 
     @staticmethod
@@ -75,7 +92,18 @@ class StockMoveLocationWizardLine(models.TransientModel):
                     "Move quantity can not exceed max quantity or be negative"
                 ))
 
-    @api.onchange('product_id', 'lot_id')
+    @api.multi
+    def _compute_lot_ids(self):
+        for record in self:
+            wiz = record.move_location_wizard_id
+            search_args = [
+                ('location_id', '=', wiz.origin_location_id.id),
+                ('product_id', '=', record.product_id.id),
+            ]
+            quants = self.env['stock.quant'].search(search_args)
+            record.lot_ids = [(6, 0, quants.mapped('lot_id').ids)]
+
+    @api.onchange('product_id', 'lot_id', 'package_id')
     def onchange_product_id(self):
         self.product_uom_id = self.product_id.uom_id
         wiz = self.move_location_wizard_id
@@ -87,15 +115,27 @@ class StockMoveLocationWizardLine(models.TransientModel):
             search_args.append(('lot_id', '=', self.lot_id.id))
         else:
             search_args.append(('lot_id', '=', False))
+        if self.package_id:
+            search_args.append(('package_id', '=', self.package_id.id))
         res = self.env['stock.quant'].read_group(search_args, ['quantity'], [])
         max_quantity = res[0]['quantity']
         self.max_quantity = max_quantity
         self.origin_location_id = wiz.origin_location_id
         self.destination_location_id = wiz.destination_location_id
         self.owner_id = wiz.owner_id
+        if not self.product_set_id:
+            self.product_set_id = wiz.product_set_id
         quants = self.env['stock.quant'].search(search_args[:-1])
         lots = quants.mapped('lot_id')
-        #_logger.info("LOTS %s:%s" % (quants, lots.ids))
+        owners = False
+        if self.lot_id:
+            owners = quants.filtered(lambda r: r.lot_id.id == self.lot_id.id).mapped('owner_id')
+        if owners and self.lot_id:
+            if len(owners.ids) > 1:
+                raise UserError("There is more than one lot/SN of consignment ...")
+            elif len(owners.ids) == 1:
+                self.owner_id = owners
+        # _logger.info("LOTS %s:%s" % (quants, lots.ids))
         return {'domain': {'lot_id': [('id', 'in', lots.ids)]}}
 
     def create_move_lines(self, picking, move):
@@ -118,9 +158,11 @@ class StockMoveLocationWizardLine(models.TransientModel):
             "location_id": self.origin_location_id.id,
             "location_dest_id": self.destination_location_id.id,
             "owner_id": self.owner_id.id,
+            'package_id': self.package_id.id,
             "product_uom_qty": qty_todo,
             "qty_done": qty_done,
             "product_uom_id": self.product_uom_id.id,
+            "product_set_id": self.product_set_id.id,
             "picking_id": picking.id,
             "move_id": move.id,
         }
@@ -149,10 +191,10 @@ class StockMoveLocationWizardLine(models.TransientModel):
         if not available_qty:
             # if it is immediate transfer and product doesn't exist in that
             # location -> make the transfer of 0.
-            return 0
+            return 0, 0
         rounding = self.product_uom_id.rounding
         available_qty_lt_move_qty = self._compare(
             available_qty, self.move_quantity, rounding) == -1
         if available_qty_lt_move_qty:
-            return available_qty
+            return available_qty, self.move_quantity
         return 0, self.move_quantity

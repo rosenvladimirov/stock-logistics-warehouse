@@ -13,6 +13,7 @@
     'license': 'AGPL-3',
     "depends": [
         "stock",
+        "sale_product_set",
     ],
     "category": "Stock",
     "data": [

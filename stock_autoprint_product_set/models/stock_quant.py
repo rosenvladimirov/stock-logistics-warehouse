@@ -28,12 +28,12 @@ class QuantPackage(models.Model):
                     package.set_product_ids = False
                     package.product_set_lines = False
                     for child in package.child_ids:
-                        package.set_product_ids = package.set_product_ids | child.product_set_id.mapped('set_lines').mapped('product_id')
+                        package.set_product_ids = package.set_product_ids | child.product_set_id.sudo().mapped('set_lines').mapped('product_id')
                         package.set_product_ids = package.set_product_ids - child.product_ids
                         package.product_set_lines = package.product_set_lines | child.product_set_id.mapped('set_lines').filtered(lambda r: r.product_id.id in child.set_product_ids.ids)
                 else:
-                    package.set_product_ids = package.product_set_id.mapped('set_lines').mapped('product_id') - package.product_ids
-                    package.product_set_lines = package.product_set_id.mapped('set_lines').filtered(lambda r: r.product_id.id in package.set_product_ids.ids)
+                    package.set_product_ids = package.product_set_id.sudo().mapped('set_lines').mapped('product_id') - package.product_ids
+                    package.product_set_lines = package.product_set_id.sudo().mapped('set_lines').filtered(lambda r: r.product_id.id in package.set_product_ids.ids)
             else:
                 package.set_product_ids = False
                 package.product_set_lines = False
@@ -43,6 +43,6 @@ class QuantPackage(models.Model):
     def onchange_product_set_id(self):
         for package in self:
             if package.product_set_id:
-                package.image = package.product_set_id.image
-                package.image_medium = package.product_set_id.image_medium
-                package.image_small = package.product_set_id.image_small
+                package.image = package.product_set_id.sudo().image
+                package.image_medium = package.product_set_id.sudo().image_medium
+                package.image_small = package.product_set_id.sudo().image_small

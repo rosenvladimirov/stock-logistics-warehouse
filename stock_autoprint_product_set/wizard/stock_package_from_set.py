@@ -56,7 +56,7 @@ class StockPackageFromSet(models.TransientModel):
         for rec in self:
             #rec.set_lines.unlink()
             values = []
-            for line in rec.product_set_id.set_lines:
+            for line in rec.product_set_id.sudo().set_lines:
                 values.append((0, False, {
                     'product_tmpl_id': line.product_tmpl_id.id,
                     'product_id': line.product_id.id,
@@ -90,7 +90,7 @@ class StockPackageFromSet(models.TransientModel):
         #package = self.env['stock.quant.package'].create({})
         picking = self.env['stock.picking'].create(self._get_default_picking_value())
         if picking:
-            picking.move_lines = picking.with_context(dict(self._context, force_validate=True)).prepare_stock_move_line_pset_data(picking.id, self.set_lines, self.quantity)
+            picking.move_lines = picking.with_context(dict(self._context, force_validate=True)).prepare_stock_move_line_pset_data(picking.id, self.set_lines, self.quantity, self.product_set_id)
             picking.action_confirm()
             picking.action_assign()
             # force replace from locations

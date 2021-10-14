@@ -6,7 +6,7 @@
 
 {
     'name': 'Stock Picking Invoice Link',
-    'version': '11.0.1.0.0',
+    'version': '11.0.1.2.0',
     'category': 'Warehouse Management',
     'summary': 'Adds link between pickings and invoices',
     'author': 'Agile Business Group, '
@@ -18,6 +18,8 @@
     'license': 'AGPL-3',
     'depends': [
         'sale_stock',
+        'report_theming',
+        #'sale_product_set',
     ],
     'data': [
         'views/stock_view.xml',

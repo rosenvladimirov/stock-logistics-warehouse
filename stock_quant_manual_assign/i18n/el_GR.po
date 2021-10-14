@@ -1,29 +1,44 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# * stock_quant_manual_assign
+#	* stock_quant_manual_assign
 #
-# Translators:
-# OCA Transbot <transbot@odoo-community.org>, 2016
-# Kostas Goutoudis <goutoudis@gmail.com>, 2016
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 9.0c\n"
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2016-12-24 04:10+0000\n"
-"PO-Revision-Date: 2016-12-24 04:10+0000\n"
-"Last-Translator: Kostas Goutoudis <goutoudis@gmail.com>, 2016\n"
-"Language-Team: Greek (Greece) (https://www.transifex.com/oca/teams/23907/"
-"el_GR/)\n"
-"Language: el_GR\n"
+"POT-Creation-Date: 2020-07-13 08:26+0000\n"
+"PO-Revision-Date: 2020-07-13 08:26+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: \n"
 
 #. module: stock_quant_manual_assign
 #: model:ir.ui.view,arch_db:stock_quant_manual_assign.assign_manual_quants_form_view
 msgid "Cancel"
-msgstr "Άκυρο"
+msgstr "Cancel"
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_filter_owner_id
+msgid "Choice The owner"
+msgstr "Choice The owner"
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_filter_location_id
+msgid "Choice location"
+msgstr "Choice location"
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_filter_package_id
+msgid "Choice package"
+msgstr "Choice package"
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_use_package_id
+msgid "Choice target package"
+msgstr "Choice target package"
 
 #. module: stock_quant_manual_assign
 #: model:ir.ui.view,arch_db:stock_quant_manual_assign.assign_manual_quants_form_view
@@ -34,7 +49,7 @@ msgstr "Επιβεβαίωση"
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_create_uid
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_create_uid
 msgid "Created by"
-msgstr "Δημιουργήθηκε από "
+msgstr "Δημιουργήθηκε από"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_create_date
@@ -46,7 +61,17 @@ msgstr "Δημιουργήθηκε στις"
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_display_name
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Εμφάνιση Ονόματος"
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_filter_mode
+msgid "Filter Mode"
+msgstr "Filter Mode"
+
+#. module: stock_quant_manual_assign
+#: model:ir.ui.view,arch_db:stock_quant_manual_assign.assign_manual_quants_form_view
+msgid "Filters"
+msgstr "Φίλτρα"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_id
@@ -58,135 +83,156 @@ msgstr "Κωδικός"
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants___last_update
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines___last_update
 msgid "Last Modified on"
-msgstr ""
+msgstr "Τελευταία τροποποίηση στις"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_write_uid
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_write_uid
 msgid "Last Updated by"
-msgstr "Τελευταία ενημέρωση από"
+msgstr "Τελευταία Ενημέρωση από"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_write_date
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_write_date
 msgid "Last Updated on"
-msgstr "Τελευταία ενημέρωση στις"
+msgstr "Τελευταία Ενημέρωση στις"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_location_id
 msgid "Location"
-msgstr ""
+msgstr "Τοποθεσία"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_lot_id
 msgid "Lot"
-msgstr ""
+msgstr "Παρτίδα"
 
 #. module: stock_quant_manual_assign
 #: model:ir.ui.view,arch_db:stock_quant_manual_assign.stock_picking_manual_quants_form_view
 msgid "Manual Quants"
-msgstr ""
+msgstr "Manual Quants"
 
 #. module: stock_quant_manual_assign
 #: model:ir.actions.act_window,name:stock_quant_manual_assign.assign_manual_quants_action
 msgid "Manual assignment"
-msgstr ""
+msgstr "Manual assignment"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_assign_wizard
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_move_id
 msgid "Move"
-msgstr ""
+msgstr "Μετακίνηση"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_on_hand
 msgid "On Hand"
-msgstr ""
+msgstr "Διαθέσιμη"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_reserved
 msgid "Others Reserved"
-msgstr ""
+msgstr "Others Reserved"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_owner_id
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_owner_id
 msgid "Owner"
-msgstr ""
+msgstr "Ιδιοκτήτης"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_package_id
 msgid "Package"
-msgstr ""
+msgstr "Συσκευασία"
 
 #. module: stock_quant_manual_assign
-#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_qty_5900
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_product_set_id
+msgid "Product Set"
+msgstr "ΣΕΤ Προϊόντων"
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_qty_12699
 msgid "QTY"
-msgstr ""
+msgstr "QTY"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_quant_id
 msgid "Quant"
-msgstr ""
+msgstr "Quant"
 
 #. module: stock_quant_manual_assign
-#: code:addons/stock_quant_manual_assign/wizard/assign_manual_quants.py:26
+#: code:addons/stock_quant_manual_assign/wizard/assign_manual_quants.py:29
 #, python-format
 msgid "Quantity is higher than the needed one"
-msgstr ""
+msgstr "Quantity is higher than the needed one"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_quants_lines
 msgid "Quants"
-msgstr ""
+msgstr "Διαθεσιμότητα"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_move_qty
 msgid "Remaining qty"
-msgstr ""
+msgstr "Remaining qty"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_qty
 msgid "Reserved qty"
-msgstr ""
+msgstr "Reserved qty"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_lines_selected
 msgid "Select"
-msgstr ""
+msgstr "Επιλογή"
 
 #. module: stock_quant_manual_assign
-#: code:addons/stock_quant_manual_assign/wizard/assign_manual_quants.py:175
+#: code:addons/stock_quant_manual_assign/wizard/assign_manual_quants.py:261
 #, python-format
-msgid ""
-"Selected line quantity is higher than the available one. Maybe an operation "
-"with this product has been done meanwhile or you have manually increased the "
-"suggested value."
-msgstr ""
+msgid "Selected line quantity is higher than the available one. Maybe an operation with this product has been done meanwhile or you have manually increased the suggested value."
+msgstr "Selected line quantity is higher than the available one. Maybe an operation with this product has been done meanwhile or you have manually increased the suggested value."
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,help:stock_quant_manual_assign.field_assign_manual_quants_move_location_id
+msgid "Sets a location if you produce at a fixed location. This can be a partner location if you subcontract the manufacturing operations."
+msgstr "Ρυθμίζει μια θέση, αν παράγετε σε μια  σταθερή θέση. Αυτό μπορεί να είναι μια θέση συνεργάτη, αν εκχωρήσετε τις δραστηριότητες παραγωγής."
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_move_location_id
+msgid "Source Location"
+msgstr "Προέλευση"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,help:stock_quant_manual_assign.field_assign_manual_quants_lines_package_id
 msgid "The package containing this quant"
-msgstr ""
+msgstr "Η συσκευασία που περιλαμβάνει αυτό το quant"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model.fields,help:stock_quant_manual_assign.field_assign_manual_quants_lines_owner_id
 msgid "This is the owner of the quant"
-msgstr ""
+msgstr "Αυτός είναι ο ιδιοκτήτης του quant "
+
+#. module: stock_quant_manual_assign
+#: model:ir.model.fields,field_description:stock_quant_manual_assign.field_assign_manual_quants_used_package_ids
+msgid "Used Package"
+msgstr "Used Package"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model,name:stock_quant_manual_assign.model_assign_manual_quants
 msgid "assign.manual.quants"
-msgstr ""
+msgstr "assign.manual.quants"
 
 #. module: stock_quant_manual_assign
 #: model:ir.model,name:stock_quant_manual_assign.model_assign_manual_quants_lines
 msgid "assign.manual.quants.lines"
-msgstr ""
+msgstr "assign.manual.quants.lines"
 
 #. module: stock_quant_manual_assign
 #: model:ir.ui.view,arch_db:stock_quant_manual_assign.assign_manual_quants_form_view
 msgid "qty"
-msgstr ""
+msgstr "qty"
 
-#~ msgid "Name"
-#~ msgstr "Ονομασία"
+#. module: stock_quant_manual_assign
+#: model:ir.ui.view,arch_db:stock_quant_manual_assign.assign_manual_quants_form_view
+msgid "use in"
+msgstr "use in"
+

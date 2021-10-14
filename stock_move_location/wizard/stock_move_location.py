@@ -6,6 +6,10 @@
 from odoo import api, fields, models, _
 from odoo.fields import first
 from odoo.exceptions import UserError
+import odoo.addons.decimal_precision as dp
+
+import logging
+_logger = logging.getLogger(__name__)
 
 
 class StockMoveLocationWizard(models.TransientModel):
@@ -57,8 +61,16 @@ class StockMoveLocationWizard(models.TransientModel):
         string="Connected Picking",
         comodel_name="stock.picking",
     )
+    product_set_id = fields.Many2one(
+        string='Product Set',
+        comodel_name='product.set',
+        ondelete='restrict')
+    quantity = fields.Float(string='PSet Quantity',
+        digits=dp.get_precision('Product Unit of Measure'),
+        default=1)
     edit_locations = fields.Boolean(string='Edit Locations',
                                     default=True)
+    put_in_package = fields.Boolean(string='Put in package')
 
     @api.depends('edit_locations')
     def _compute_readonly_locations(self):
@@ -72,8 +84,8 @@ class StockMoveLocationWizard(models.TransientModel):
 
 
     @api.model
-    def default_get(self, fields):
-        res = super().default_get(fields)
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
         if self.env.context.get('active_model', False) != 'stock.quant':
             return res
         # Load data directly from quants
@@ -175,11 +187,12 @@ class StockMoveLocationWizard(models.TransientModel):
             "name": product.display_name,
             "location_id": location_from_id,
             "location_dest_id": location_to_id,
-            'owner_id': self.owner_id.id,
+            'owner_id': self.owner_id and self.owner_id.id or False,
             "product_id": product.id,
             "product_uom": product_uom_id,
             "product_uom_qty": qty,
             "picking_id": picking.id,
+            "product_set_id": self.product_set_id and self.product_set_id.id or False,
             "location_move": True,
         }
 
@@ -191,6 +204,11 @@ class StockMoveLocationWizard(models.TransientModel):
         )
         for line in lines:
             line.create_move_lines(picking, move)
+            move._update_reserved_quantity(
+                line.move_quantity, line.max_quantity, line.origin_location_id,
+                lot_id=line.lot_id, package_id=line.package_id,
+                owner_id=line.owner_id and line.owner_id or line.owner_id, strict=True
+            )
         return move
 
     @api.multi
@@ -202,7 +220,11 @@ class StockMoveLocationWizard(models.TransientModel):
             picking.button_validate()
         else:
             picking.action_confirm()
-            picking.action_assign()
+            # picking.action_assign()
+            if self.put_in_package and self.product_set_id:
+                picking.action_split_pset_row()
+            elif self.put_in_package and not self.product_set_id:
+                picking._put_in_pack()
         self.picking_id = picking
         return self._get_picking_action(picking.id)
 
@@ -216,21 +238,27 @@ class StockMoveLocationWizard(models.TransientModel):
         })
         return action
 
-    def _get_group_quants(self):
+    def _get_group_quants(self, product_id=False, package_id=False):
         location_id = self.origin_location_id.id
         company = self.env['res.company']._company_default_get(
             'stock.inventory',
         )
         # Using sql as search_group doesn't support aggregation functions
         # leading to overhead in queries to DB
-        query = """
-            SELECT product_id, lot_id, SUM(quantity)
-            FROM stock_quant
-            WHERE location_id = %s
-            AND company_id = %s
-            GROUP BY product_id, lot_id
-        """
-        self.env.cr.execute(query, (location_id, company.id))
+        if product_id and not package_id:
+            where = "WHERE product_id = %s AND location_id = %s AND company_id = %s"
+            args = (product_id, location_id, company.id)
+        elif product_id and package_id:
+            where = "WHERE product_id = %s AND location_id = %s AND package_id = %s AND company_id = %s"
+            args = (product_id, location_id, package_id, company.id)
+        else:
+            where = "WHERE location_id = %s AND company_id = %s"
+            args = (location_id, company.id)
+        group = " GROUP BY product_id, package_id, lot_id"
+        query = """SELECT product_id, package_id, lot_id, SUM(quantity)
+            FROM stock_quant """ + where + group + """ ORDER BY product_id, package_id DESC"""
+        #_logger.info("SQL %s" % query % args)
+        self.env.cr.execute(query, args)
         return self.env.cr.dictfetchall()
 
     def _get_stock_move_location_lines_values(self):
@@ -248,6 +276,7 @@ class StockMoveLocationWizard(models.TransientModel):
                 'max_quantity': group.get("sum"),
                 'origin_location_id': self.origin_location_id.id,
                 'destination_location_id': location_dest_id,
+                'package_id': group.get("package_id") or False,
                 # cursor returns None instead of False
                 'lot_id': group.get("lot_id") or False,
                 'product_uom_id': product.uom_id.id,
@@ -256,21 +285,71 @@ class StockMoveLocationWizard(models.TransientModel):
             })
         return product_data
 
+    def _get_stock_move_pset_lines_values(self):
+        product_obj = self.env['product.product']
+        set_lines = self.product_set_id.sudo().set_lines
+        product_data = []
+        for line in set_lines.sorted(lambda r: r.sequence):
+            product_id = False
+            #_logger.info("PRODUCT SET %s" % self._get_group_quants(line.product_id.id))
+            for group in sorted(self._get_group_quants(line.product_id.id), key=lambda r: r['sum'], reverse=True):
+                product = product_obj.browse(group.get("product_id")).exists()
+                if product_id != product.id:
+                    product_id = product.id
+                else:
+                    continue
+                location_dest_id = \
+                    self.destination_location_id.get_putaway_strategy(
+                        product).id or self.destination_location_id.id
+                #_logger.info("CALCUATE %s" % product)
+                product_data.append({
+                    'product_id': product.id,
+                    'origin_location_id': self.origin_location_id.id,
+                    'destination_location_id': location_dest_id,
+                    'max_quantity': group.get("sum"),
+                    'pset_move_quantity': line.quantity*self.quantity > group.get("sum") and group.get("sum") or line.quantity*self.quantity,
+                    'product_set_id': line.product_set_id.id,
+                    'package_id': group.get("package_id") or False,
+                    # 'lot_id': group.get("lot_id") or False,
+                    'product_uom_id': product.uom_id.id,
+                    'move_location_wizard_id': self.id,
+                    'custom': False,
+                })
+        return product_data
+
     def add_lines(self):
         self.ensure_one()
         line_model = self.env["wiz.stock.move.location.line"]
-        if not self.stock_move_location_line_ids:
-            for line_val in self._get_stock_move_location_lines_values():
-                if line_val.get('max_quantity') <= 0:
-                    continue
-                line = line_model.create(line_val)
-                line.onchange_product_id()
+        pset_ids = self.stock_move_location_line_ids.mapped('product_set_id')
+        #_logger.info("PSET %s:%s:%s" % (pset_ids, self.product_set_id, self.product_set_id.id not in pset_ids.ids))
+        if not self.stock_move_location_line_ids or (self.product_set_id and self.product_set_id.id not in pset_ids.ids):
+            if self.product_set_id:
+                for line_val in self._get_stock_move_pset_lines_values():
+                    if line_val.get('max_quantity') <= 0:
+                        continue
+                    line = line_model.create(line_val)
+                    line.onchange_product_id()
+                self.product_set_id = False
+            else:
+                for line_val in self._get_stock_move_location_lines_values():
+                    if line_val.get('max_quantity') <= 0:
+                        continue
+                    line = line_model.create(line_val)
+                    line.onchange_product_id()
         return {
             "type": "ir.actions.do_nothing",
         }
 
     def clear_lines(self):
         self._clear_lines()
+        return {
+            "type": "ir.action.do_nothing",
+        }
+
+    def pset_lines(self):
+        self.ensure_one()
+        for line in self.stock_move_location_line_ids:
+            line.move_quantity = line.pset_move_quantity
         return {
             "type": "ir.action.do_nothing",
         }

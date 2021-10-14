@@ -7,7 +7,7 @@
     "author": "Rosen Vladimirov, "
               "dXFactory Ltd.",
     "website": "https://www.dxfactory.eu/",
-    "category": "Warehouse Management",
+    "category": "Purchases",
     "license": "AGPL-3",
     "depends": [
         "purchase",

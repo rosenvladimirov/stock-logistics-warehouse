@@ -14,6 +14,8 @@ class Company(models.Model):
     type_package_male = fields.Float('Max weight')
 
     def __init__(self, pool, cr):
+        super(Company, self).__init__(pool, cr)
+
         cr.execute("SELECT column_name FROM information_schema.columns "
                    "WHERE table_name = 'res_company' AND column_name = 'type_package_female'")
         if not cr.fetchone():
@@ -24,4 +26,3 @@ class Company(models.Model):
         if not cr.fetchone():
             cr.execute('ALTER TABLE res_company '
                        'ADD COLUMN type_package_male float;')
-        return super(Company, self).__init__(pool, cr)

@@ -24,6 +24,9 @@
                         </div>
                     </div>
                 </xpath>
+<!--                <xpath expr="//div[@name='buttons_picking']" position="inside">-->
+<!--                    <button class="btn btn-sm btn-default oe_highlight" name="%(act_open_wizard_stock_package_add)d" type="action" string="Add from Pack" attrs="{'invisible': [('state', 'in', ('done', 'cancel'))]}" groups="stock.group_tracking_lot"/>-->
+<!--                </xpath>-->
                 <xpath expr="//notebook/page[2]/button[@name='put_in_pack']" position="replace">
                     <div class="o_form_statusbar" style="border-bottom: 0px;" name="button_box_pack">
                         <div class="o_statusbar_buttons" name="buttons_picking">
