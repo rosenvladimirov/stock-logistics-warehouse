@@ -13,25 +13,21 @@ Installation
 
 To install this module, you need to:
 
-#. Do this ...
+#. Only install
 
 Configuration
 =============
 
 To configure this module, you need to:
 
-#. Go to ...
-
-.. figure:: path/to/local/image.png
-   :alt: alternative description
-   :width: 600 px
+#. Noting
 
 Usage
 =====
 
 To use this module, you need to:
 
-#. Go to ...
+#. Go to inventory, click on move on hand and chance product set to move.
 
 .. image:: https://odoo-community.org/website/image/ir.attachment/5784_f2813bd/datas
    :alt: Try me on Runbot
@@ -49,7 +45,7 @@ Bug Tracker
 ===========
 
 Bugs are tracked on `GitHub Issues
-<https://github.com/OCA/{project_repo}/issues>`_. In case of trouble, please
+<https://github.com/rosenvladimirov/{project_repo}/issues>`_. In case of trouble, please
 check there if your issue has already been reported. If you spotted it first,
 help us smash it by providing detailed and welcomed feedback.
 
@@ -64,16 +60,14 @@ Images
 Contributors
 ------------
 
-* Firstname Lastname <email.address@example.org>
-* Second Person <second.person@example.org>
+* Rosen Vladimirov <vladimirov.rosen@gmail.com>
 
 Funders
 -------
 
 The development of this module has been financially supported by:
 
-* Company 1 name
-* Company 2 name
+* BioPrint Ltd.
 
 Maintainer
 ----------

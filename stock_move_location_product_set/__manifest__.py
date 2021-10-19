@@ -10,8 +10,11 @@
     'author': 'Rosen Vladimirov, BioPrint Ltd.,Odoo Community Association (OCA)',
     'website': 'https://github.com/rosenvladimirov/stock-logistics-warehouse',
     'depends': [
+        'sale_product_set',
+        'stock_move_location',
     ],
     'data': [
+        'wizard/stock_move_location.xml',
     ],
     'demo': [
     ],

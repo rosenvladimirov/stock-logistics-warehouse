@@ -47,10 +47,10 @@ class StockMoveLocationWizardLine(models.TransientModel):
         comodel_name='stock.production.lot',
         domain="[('product_id','=',product_id)]"
     )
-    product_set_id = fields.Many2one(
-        string='Product Set',
-        comodel_name='product.set',
-        ondelete='restrict')
+    # product_set_id = fields.Many2one(
+    #     string='Product Set',
+    #     comodel_name='product.set',
+    #     ondelete='restrict')
     move_quantity = fields.Float(
         string="Quantity to move",
         digits=dp.get_precision('Product Unit of Measure'),
@@ -123,8 +123,8 @@ class StockMoveLocationWizardLine(models.TransientModel):
         self.origin_location_id = wiz.origin_location_id
         self.destination_location_id = wiz.destination_location_id
         self.owner_id = wiz.owner_id
-        if not self.product_set_id:
-            self.product_set_id = wiz.product_set_id
+        # if not self.product_set_id:
+        #     self.product_set_id = wiz.product_set_id
         quants = self.env['stock.quant'].search(search_args[:-1])
         lots = quants.mapped('lot_id')
         owners = False
@@ -162,7 +162,8 @@ class StockMoveLocationWizardLine(models.TransientModel):
             "product_uom_qty": qty_todo,
             "qty_done": qty_done,
             "product_uom_id": self.product_uom_id.id,
-            "product_set_id": self.product_set_id.id,
+            # moved in stock_move_location_product_set
+            # "product_set_id": self.product_set_id.id,
             "picking_id": picking.id,
             "move_id": move.id,
         }
