@@ -336,7 +336,7 @@ class StockMoveLocationWizard(models.TransientModel):
             line = line_model.create(line_val)
             line.onchange_product_id()
 
-    @api.milti
+    @api.multi
     def add_lines(self):
         self.ensure_one()
         line_model = self.env["wiz.stock.move.location.line"]
