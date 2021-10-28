@@ -4,15 +4,17 @@
     'name': 'Frezee packages (instruments)',
     'version': '11.0.0.1',
     'category': 'Reporting',
-    'summary': 'Auto print glabel reports app',
+    'summary': 'Stock picking center reports app',
     'description': """
 """,
     'author': 'Rosen Vladimirov, '
               'BioPrint Ltd.',
-    'depends': ['stock_autoprint'],
+    'depends': [
+        'stock_packing_center'
+    ],
     'data': [
         'views/product_packaging_view.xml',
-        'views/stock_autoprint_views.xml',
+        'views/stock_packing_center_views.xml',
         ],
     'demo': [
              ],

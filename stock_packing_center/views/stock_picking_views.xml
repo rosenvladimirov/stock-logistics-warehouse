@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="name">stock.picking.form</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[1]/field[@name='move_line_ids']" position="attributes">
+                <attribute name="context">{'default_picking_id': id, 'default_location_id': location_id, 'default_location_dest_id': location_dest_id, 'default_package_id': package_id, 'default_result_package_id': result_package_id}</attribute>
+            </xpath>
+            <xpath expr="//notebook/page[1]/field[@name='move_line_ids']/tree/field[@name='qty_done']" position="before">
+                <field name="ordered_qty" readonly="1"/>
+            </xpath>
+            <xpath expr="//notebook/page[1]/field[@name='move_line_ids']/tree" position="inside">
+                <button name="action_split_row" type="object"
+                        string="Split" icon="fa fa-columns"
+                        context="{'move_line_id': active_id}"/>
+            </xpath>
+            <notebook position="inside">
+                <page string="Fallowed" attrs="{'invisible': [('fallowed_ids', '=', [])]}">
+                    <field name="fallowed_ids"/>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    <record id="view_picking_btn_form" model="ir.ui.view">
+        <field name="name">stock.picking.form</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_picking_buttons.view_picking_btn_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='buttons_picking_detail']" position="inside">
+                <button class="btn btn-sm btn-default oe_highlight"
+                        name="%(act_open_wizard_stock_package_add)d"
+                        type="action" string="Add from Pack"
+                        attrs="{'invisible': [('state', 'in', ('done', 'cancel'))]}" context="{'force_validate': True}"
+                        groups="stock.group_tracking_lot"/>
+            </xpath>
+            <xpath expr="//div[@name='buttons_picking_operation']" position="inside">
+                <button class="btn btn-sm btn-default oe_highlight"
+                        name="%(act_open_wizard_stock_package_add)d"
+                        type="action" string="Add from Pack"
+                        attrs="{'invisible': [('state', 'in', ('done', 'cancel'))]}"
+                        groups="stock.group_tracking_lot"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

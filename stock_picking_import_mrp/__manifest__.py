@@ -13,7 +13,8 @@
         'barcodes',
         'stock',
         'mrp',
-        'stock_autoprint',
+        'stock_packing_center',
+        'stock_picking_buttons',
     ],
     'data': [
         'wizard/stock_import_move_mrp.xml',

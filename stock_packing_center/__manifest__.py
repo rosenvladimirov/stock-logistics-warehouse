@@ -1,14 +1,20 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
-    'name': 'Glabels Reports Autoprint',
+    'name': 'Stock picking center',
     'version': '11.0.0.1',
     'category': 'Reporting',
-    'summary': 'Auto print glabel reports',
+    'summary': 'Stock picking center',
     'description': """
 """,
     'author': 'Rosen Vladimirov',
-    'depends': ['stock', 'report_glabels', 'web_widget_many2many_tags_open'],
+    'depends': [
+        'sale_product_set',
+        'stock',
+        'stock_picking_buttons',
+        'report_glabels',
+        'web_widget_many2many_tags_open'
+    ],
     'conflicts': ['stock_quant_expand'],
     'data': [
             'security/ir.model.access.csv',

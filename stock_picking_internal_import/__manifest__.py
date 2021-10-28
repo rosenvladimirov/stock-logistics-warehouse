@@ -11,8 +11,9 @@
     "license": "AGPL-3",
     "depends": [
         'stock',
-        'stock_autoprint',
-        'sale_product_set',
+        'stock_packing_center',
+        # 'sale_product_set',
+        'stock_picking_buttons',
     ],
     "data": [
         'wizard/stock_import_picking.xml',
