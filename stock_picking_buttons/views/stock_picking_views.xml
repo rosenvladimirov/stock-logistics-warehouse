@@ -15,7 +15,7 @@
                     </div>
                 </div>
             </xpath>
-            <xpath expr="//notebook/page[2]/button[@name='put_in_pack']" position="replace_operations">
+            <xpath expr="//notebook/page[2]/button[@name='put_in_pack']" position="replace">
                 <div class="o_form_statusbar" style="border-bottom: 0px;" name="button_box_pack">
                     <div class="o_statusbar_buttons" name="buttons_picking_operation">
                         <button class="btn btn-sm btn-default oe_highlight"
