@@ -10,7 +10,8 @@
     'author': 'Rosen Vladimirov',
     'depends': [
         'stock_packing_center',
-        'sale_product_set'
+        'sale_product_set',
+        'sale_purchase_orders_buttons',
     ],
     'data': [
         'wizard/stock_package_from_set.xml',

@@ -13,7 +13,8 @@
         'stock',
         'stock_picking_buttons',
         'report_glabels',
-        'web_widget_many2many_tags_open'
+        'web_widget_many2many_tags_open',
+        'sale_purchase_orders_buttons',
     ],
     'conflicts': ['stock_quant_expand'],
     'data': [
