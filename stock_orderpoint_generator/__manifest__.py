@@ -12,10 +12,17 @@
     'category': 'Warehouse',
     'license': 'AGPL-3',
     'website': "https://github.com/OCA/stock-logistics-warehouse",
-    'depends': ['stock'],
+    'depends': [
+        'stock',
+        'sale',
+        'mrp',
+    ],
     'data': [
+        'views/product_views.xml',
         'views/orderpoint_template_views.xml',
+        'views/stock_warehouse_orderpoint_view.xml',
         "wizard/orderpoint_generator_view.xml",
+        "wizard/orderpoint_generator_vendor_view.xml",
         "data/ir_cron.xml",
         "security/ir.model.access.csv",
     ],

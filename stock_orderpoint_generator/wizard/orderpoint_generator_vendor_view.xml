@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="orderpoint_generator_vendor_view" model="ir.ui.view">
+        <field name="name">stock.warehouse.vendor.orderpoint.gen</field>
+        <field name="model">stock.warehouse.vendor.orderpoint.gen</field>
+        <field name="arch" type="xml">
+            <form string="Reordering Rules Generator">
+                <label string="This wizard will apply the following orderpoint by Vendor"/>
+                <group string="Partners" colspan="4">
+                    <field name="partner_ids" colspan="4" nolabel="1" domain="[('id', 'in', default_partner_ids)]"/>
+                </group>
+                <group>
+                    <field name="auto_orderpoint_type"/>
+                    <field name="populate"/>
+                    <field name="default_partner_ids" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_configure" string="Apply" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-default" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_orderpoint_generator_vendor" model="ir.actions.act_window">
+        <field name="name">Run Vendor Order Points</field>
+        <field name="res_model">stock.warehouse.vendor.orderpoint.gen</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem action="action_orderpoint_generator_vendor" id="menu_orderpoint_generator_vendor" parent="stock.menu_stock_warehouse_mgmt" sequence="145"/>
+
+    <act_window name="Reordering Rules Generator"
+            res_model="stock.warehouse.vendor.orderpoint.gen"
+            src_model="product.supplierinfo"
+            view_mode="form"
+            target="new"
+            key2="client_action_multi"
+            id="action_orderpoint_generator_vendor_gen"/>
+
+</odoo>

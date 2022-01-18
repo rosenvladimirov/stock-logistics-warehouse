@@ -6,21 +6,16 @@ from odoo import api, fields, models, _
 from collections import OrderedDict
 
 
-class ProductProduct(models.Model):
-    _inherit = 'product.product'
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
 
-    auto_orderpoint_template_ids = fields.Many2many(
-        comodel_name='stock.warehouse.orderpoint.template',
-        string="Automatic Reordering Rules",
-        domain=[('auto_generate', '=', True)],
-        help="When one or several automatic reordering rule is selected, "
-             "a Scheduled Action will automatically generate or update "
-             "the reordering rules of the product."
-    )
     auto_orderpoint_type = fields.Selection([
         ('none', _('Without auto order point')),
         ('vendor', _('By Vendor any day')),
         ('vedorweek', _('Be Vendor week plan')),
+        ('sale', _('By Sale order')),
+        ('mo', _('By Manufacture order')),
+        ('picking', _('By Stock picking')),
     ], string='Automatic Reordering by',
         default='none',
         help='* Without auto order point. Not generate Reordering Rules automatic on base forecast quantity.\n'
@@ -35,6 +30,19 @@ class ProductProduct(models.Model):
         ('5', _('Friday'))
     ],
         string='Day of week for auto reordering')
+
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    auto_orderpoint_template_ids = fields.Many2many(
+        comodel_name='stock.warehouse.orderpoint.template',
+        string="Automatic Reordering Rules",
+        domain=[('auto_generate', '=', True)],
+        help="When one or several automatic reordering rule is selected, "
+             "a Scheduled Action will automatically generate or update "
+             "the reordering rules of the product."
+    )
 
     @api.model
     def create(self, vals):

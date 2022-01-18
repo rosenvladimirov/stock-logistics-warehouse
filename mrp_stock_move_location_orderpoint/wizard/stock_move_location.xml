@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_wiz_mrp_stock_move_location" model="ir.ui.view">
+    <field name="name">wiz.wiz.mrp.stock.move.location.form</field>
+    <field name="model">wiz.mrp.stock.move.location</field>
+    <field name="inherit_id" ref="mrp_stock_move_location.view_wiz_mrp_stock_move_location"/>
+    <field name="arch" type="xml">
+      <field name="merge_qty" position="after">
+        <field name="create_order_point"/>
+      </field>
+    </field>
+  </record>
+</odoo>

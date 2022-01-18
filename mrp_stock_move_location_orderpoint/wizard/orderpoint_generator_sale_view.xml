@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="orderpoint_generator_sale_view" model="ir.ui.view">
+        <field name="name">stock.warehouse.sale.orderpoint.gen.view</field>
+        <field name="model">stock.warehouse.sale.orderpoint.gen</field>
+        <field name="arch" type="xml">
+            <form string="Reordering Rules Generator">
+                <label string="This wizard will apply the following orderpoint by Sale orders"/>
+                <group string="Sale orders" colspan="4">
+                    <field name="sale_order_ids" colspan="4" nolabel="1"/>
+                </group>
+                <group>
+                    <field name="populate"/>
+                </group>
+                <footer>
+                    <button name="action_configure" string="Apply" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-default" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_orderpoint_generator_sale" model="ir.actions.act_window">
+        <field name="name">Run Sale Order Points</field>
+        <field name="res_model">stock.warehouse.sale.orderpoint.gen</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem action="action_orderpoint_generator_sale" id="menu_orderpoint_generator_sale" parent="stock.menu_stock_warehouse_mgmt" sequence="146"/>
+
+    <act_window name="Reordering Rules Generator by Sale orders"
+            res_model="stock.warehouse.sale.orderpoint.gen"
+            src_model="sale.order"
+            view_mode="form"
+            target="new"
+            key2="client_action_multi"
+            id="action_orderpoint_generator_sale"/>
+
+</odoo>

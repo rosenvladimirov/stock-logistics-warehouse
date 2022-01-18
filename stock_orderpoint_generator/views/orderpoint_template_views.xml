@@ -57,6 +57,10 @@
                             <field name="location_id" groups="stock.group_stock_multi_locations"/>
                             <field name="group_id" groups="stock.group_adv_location"/>
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="sale_order_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                            <field name="stock_picking_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                            <field name="partner_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                            <field name="week_day"/>
                         </group>
                     </group>
                     <group>

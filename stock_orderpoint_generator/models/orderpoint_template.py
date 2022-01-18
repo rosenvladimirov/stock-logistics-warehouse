@@ -2,9 +2,12 @@
 # Copyright 2019 Tecnativa
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-
 from odoo import api, fields, models, _
 from statistics import mean, median_high
+
+import logging
+
+_logger = logging.getLogger(__name__)
 
 
 class OrderpointTemplate(models.Model):
@@ -64,7 +67,7 @@ class OrderpointTemplate(models.Model):
             ('median', 'Most frequent'),
             ('avg', 'Average'),
             ('min', 'Minimum'),
-	    ('current', 'Current'),
+            ('current', 'Current'),
         ],
         string="Criteria",
         help="Select a criteria to auto compute the maximum",
@@ -101,6 +104,10 @@ class OrderpointTemplate(models.Model):
     ],
         string='Day of week for auto reordering'
     )
+    origin = fields.Char('Reference')
+    sale_order_id = fields.Many2one('sale.order', 'Sale order')
+    stock_picking_id = fields.Many2one('stock.picking', 'Stock picking')
+    mrp_production_ids = fields.Many2many('mrp.production', string='Manufacture production')
 
     def _template_fields_to_discard(self):
         """In order to create every orderpoint we should pop this template
@@ -109,7 +116,7 @@ class OrderpointTemplate(models.Model):
             'auto_generate', 'auto_product_ids', 'auto_last_generation',
             'auto_min_qty', 'auto_min_date_start', 'auto_min_qty_criteria',
             'auto_min_date_end', 'auto_max_date_start', 'auto_max_date_end',
-            'auto_max_qty_criteria', 'auto_max_qty',
+            'auto_max_qty_criteria', 'auto_max_qty', 'week_day', 'partner_id',
         ]
 
     def _disable_old_instances(self, products):
@@ -118,6 +125,7 @@ class OrderpointTemplate(models.Model):
             [('product_id', 'in', products.ids)]
         )
         orderpoints.write({'active': False})
+        return orderpoints
 
     @api.model
     def _get_criteria_methods(self):
@@ -142,19 +150,19 @@ class OrderpointTemplate(models.Model):
         return {x: criteria_methods[criteria](y['stock_history'])
                 for x, y in stock_qty_history.items()}
 
-    def _create_instances(self, product_ids):
+    def _create_instances(self, product_ids, products_qty=False):
         """Create instances of model using template inherited model and
            compute autovalues if needed"""
         orderpoint_model = self.env['stock.warehouse.orderpoint']
         for record in self:
             # Flag equality so we compute the values just once
             auto_same_values = (
-                record.auto_max_date_start == record.auto_min_date_start
-                ) and (
-                    record.auto_max_date_end == record.auto_max_date_end
-                    ) and (
-                        record.auto_max_qty_criteria ==
-                        record.auto_min_qty_criteria)
+                                       record.auto_max_date_start == record.auto_min_date_start
+                               ) and (
+                                       record.auto_max_date_end == record.auto_max_date_end
+                               ) and (
+                                       record.auto_max_qty_criteria ==
+                                       record.auto_min_qty_criteria)
             stock_min_qty = stock_max_qty = {}
             if record.auto_min_qty:
                 stock_min_qty = (
@@ -189,12 +197,16 @@ class OrderpointTemplate(models.Model):
                         vals['product_max_qty'] = stock_max_qty.get(
                             product_id.id, 0)
                     if vals['product_max_qty'] == 0.0:
-                        vals['product_max_qty'] = abs(product_id.virtual_available)
+                        if products_qty.get(product_id):
+                            vals['product_max_qty'] = products_qty[product_id]
+                        else:
+                            vals['product_max_qty'] = abs(product_id.virtual_available)
                     orderpoint_model.create(vals)
 
     def create_vendor_auto_orderpoints(self, vendors=None, auto_orderpoint_type='vendor'):
         if vendors is None:
             vendors = self.env['product.supplierinfo'].search([]).mapped('name')
+        res = self.env['stock.warehouse.orderpoint.template']
         for vendor in vendors:
             product_by_vendors = self.env['product.supplierinfo'].search([('name', 'in', vendor.ids)])
             products = self.env['product.product']
@@ -202,25 +214,57 @@ class OrderpointTemplate(models.Model):
                 products |= product_by_vendors.mapped('product_id')
                 products |= product_by_vendors.mapped('product_tmpl_id').mapped('product_variant_ids')
                 products = products.filtered(lambda r: r.product_tmpl_id.auto_orderpoint_type == auto_orderpoint_type)
-            order_point = self.search([('partner_id', '=', vendor.name.id)])
+            order_point = self.search([('partner_id', '=', vendor.id)])
             if order_point:
                 order_point.auto_product_ids = [(6, False, products.ids)]
             else:
-                vals = self.default_get()
+                vals = self.default_get([])
                 vals.update({
                     'auto_generate': True,
                     'partner_id': vendor.id,
                     'auto_product_ids': [(6, False, products.ids)],
                 })
-                self.env['stock.warehouse.orderpoint.template'].create(vals)
+                res |= self.env['stock.warehouse.orderpoint.template'].create(vals)
+        return res
+
+    def create_sale_order_auto_orderpoints(self, product_ids, sale_order_id=False, stock_picking_id=False,
+                                           auto_orderpoint_type='sale'):
+        _logger.info("create_sale_order_auto_orderpoints %s:%s:%s" % (product_ids, sale_order_id, auto_orderpoint_type))
+        res = self.env['stock.warehouse.orderpoint.template']
+        order_point = False
+        domain = []
+        if auto_orderpoint_type:
+            product_ids = product_ids.filtered(lambda r: r.product_tmpl_id.auto_orderpoint_type == auto_orderpoint_type)
+        if sale_order_id:
+            domain += [('sale_order_id', '=', sale_order_id.id)]
+        if stock_picking_id:
+            domain += [('stock_picking_id', '=', stock_picking_id.id)]
+        if sale_order_id or stock_picking_id:
+            order_point = self.search(domain)
+
+        if order_point:
+            order_point.auto_product_ids = [(6, False, product_ids.ids)]
+        else:
+            vals = self.default_get([])
+            vals.update({
+                'auto_generate': True,
+                'sale_order_id': sale_order_id and sale_order_id.id or False,
+                'stock_picking_id': stock_picking_id and stock_picking_id.id or False,
+                'auto_product_ids': [(6, False, product_ids.ids)],
+            })
+            res |= self.env['stock.warehouse.orderpoint.template'].create(vals)
+        return res
 
     @api.multi
-    def create_orderpoints(self, products):
+    def create_orderpoints(self, products, products_qty=False):
         """ Create orderpoint for *products* based on these templates.
         :type products: recordset of products
         """
-        self._disable_old_instances(products)
-        self._create_instances(products)
+        orderpoints = self.env['stock.warehouse.orderpoint']
+        for record in self:
+            orderpoints = record._disable_old_instances(products)
+            record._create_instances(products, products_qty=products_qty)
+        return orderpoints
 
     @api.multi
     def create_auto_orderpoints(self):

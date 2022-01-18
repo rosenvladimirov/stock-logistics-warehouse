@@ -1,0 +1,67 @@
+# Copyright 2012-2016 Camptocamp SA
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
+
+from odoo import _, api, fields, models
+
+import logging
+_logger = logging.getLogger(__name__)
+
+
+class OrderPointSaleGenerator(models.TransientModel):
+    _name = 'stock.warehouse.sale.orderpoint.gen'
+    _description = 'Order Point Generator base on Sale order'
+
+    sale_order_ids = fields.Many2many('sale.order', string='Sale orders')
+    populate = fields.Boolean('Populate')
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super(OrderPointSaleGenerator, self).default_get(fields_list)
+        if self._context.get('active_model') == 'sale.order' and self._context.get('active_ids'):
+            sales = self.env[self._context['active_model']].browse(self._context['active_ids'])
+            res.update({
+                'sale_order_ids': [(6, False, sales.ids)],
+            })
+        return res
+
+    @api.multi
+    def action_configure(self):
+        """Action to retrieve wizard data and launch creation of items."""
+        self.ensure_one()
+        if len(self.sale_order_ids.ids):
+            res = self.env['stock.warehouse.orderpoint.template'].\
+                search([('sale_order_id', 'in', self.sale_order_ids.ids)])
+            orderpoints = self.env['stock.warehouse.orderpoint']
+            if res:
+                products_qty = {}
+                products_ids = self.env['product.product']
+                for order_template in res.sorted(lambda r: r.sale_order_id):
+                    move_lines = order_template.stock_picking_id.mapped('move_lines')
+                    for line in move_lines:
+                        if not products_qty.get(order_template.sale_order_id):
+                            products_qty[order_template.sale_order_id] = {}
+                        if not products_qty[order_template.sale_order_id].get(line.product_id):
+                            products_qty[order_template.sale_order_id][line.product_id] = 0.0
+                        products_qty[order_template.sale_order_id][line.product_id] += line.product_uom_qty
+                    order_template.active = False
+                _logger.info("PRODUCT QTY %s" % products_qty)
+                for sale_order_id, lines in products_qty.items():
+                    for product in lines.keys():
+                        products_ids |= product
+                    order_template_new = self.env['stock.warehouse.orderpoint.template']. \
+                        create_sale_order_auto_orderpoints(products_ids, sale_order_id=sale_order_id)
+                    order_template_new.auto_generate = False
+                    orderpoints |= order_template_new.create_orderpoints(products_ids,
+                                                                         products_qty=products_qty[sale_order_id])
+
+                active_ids = self.env['stock.warehouse.orderpoint'].\
+                    search([('sale_order_id', 'in', self.sale_order_ids.ids)])
+                make_procurement_orderpoint = self.env['make.procurement.orderpoint'].\
+                    with_context(dict(active_ids=active_ids.ids,
+                                      active_model='stock.warehouse.orderpoint',
+                                      force_recommended_qty=self.populate)).create({})
+                make_procurement_orderpoint.make_procurement()
+                active_ids.write({
+                    'active': False,
+                })
+        return {'type': 'ir.actions.act_window_close'}
