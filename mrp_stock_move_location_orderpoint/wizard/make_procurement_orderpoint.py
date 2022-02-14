@@ -14,3 +14,10 @@ class MakeProcurementOrderpoint(models.TransientModel):
             res['qty'] = max(orderpoint.product_min_qty, orderpoint.product_max_qty)
             res['qty_without_security'] = max(orderpoint.product_min_qty, orderpoint.product_max_qty)
         return res
+
+    def _make_procurement(self, name, origin):
+        if self._context.get('force_origins'):
+            origin = "%s-%s" % (origin, ';'.join(self._context['force_origins']))
+        if self._context.get('force_names'):
+            name = "%s-%s" % (name, ';'.join(self._context['force_names']))
+        return super(MakeProcurementOrderpoint, self)._make_procurement(name, origin)

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="orderpoint_generator_picking_view" model="ir.ui.view">
+        <field name="name">picking.warehouse.orderpoint.gen.view</field>
+        <field name="model">picking.warehouse.orderpoint.gen</field>
+        <field name="arch" type="xml">
+            <form string="Reordering Rules Generator">
+                <label string="This wizard will apply the following orderpoint by Stock pickings"/>
+                <group string="Stock pickings" colspan="4">
+                    <field name="picking_ids" colspan="4" nolabel="1"/>
+                </group>
+                <group>
+                    <field name="populate"/>
+                </group>
+                <footer>
+                    <button name="action_configure" string="Apply" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-default" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_orderpoint_generator_picking_inside" model="ir.actions.act_window">
+        <field name="name">Run Stock pickings Points</field>
+        <field name="res_model">picking.warehouse.orderpoint.gen</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem action="action_orderpoint_generator_picking_inside" id="menu_orderpoint_generator_picking" parent="stock.menu_stock_warehouse_mgmt" sequence="147"/>
+
+    <act_window name="Reordering Rules Generator by Stock pickings"
+            res_model="picking.warehouse.orderpoint.gen"
+            src_model="stock.picking"
+            view_mode="form"
+            target="new"
+            key2="client_action_multi"
+            id="action_orderpoint_generator_picking"/>
+
+</odoo>

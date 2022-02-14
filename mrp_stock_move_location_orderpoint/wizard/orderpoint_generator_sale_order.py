@@ -59,7 +59,8 @@ class OrderPointSaleGenerator(models.TransientModel):
                 make_procurement_orderpoint = self.env['make.procurement.orderpoint'].\
                     with_context(dict(active_ids=active_ids.ids,
                                       active_model='stock.warehouse.orderpoint',
-                                      force_recommended_qty=self.populate)).create({})
+                                      force_recommended_qty=self.populate,
+                                      force_origins=[x.name for x in self.sale_order_ids])).create({})
                 make_procurement_orderpoint.make_procurement()
                 active_ids.write({
                     'active': False,
