@@ -72,8 +72,8 @@ class MakeProcurementOrderpoint(models.TransientModel):
         pg_obj = self.env['procurement.group'].with_context(
             requested_uid=self.env.user)
         for item in self.item_ids:
-            if not item.qty:
-                raise ValidationError(_("Quantity must be positive."))
+            if item.qty < 0.0:
+                raise ValidationError(_("Quantity must be positive for (%s) on %s." % (item.qty, item.product_id.display_name)))
             if not item.orderpoint_id:
                 raise ValidationError(_("No reordering rule found!"))
             values = item.orderpoint_id._prepare_procurement_values(item.qty)
