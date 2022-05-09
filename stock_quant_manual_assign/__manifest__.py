@@ -18,6 +18,7 @@
     "website": "https://odoo-community.org",
     "depends": [
         "stock",
+        "account_recalculate_stock_move",
         # "sale_product_set",
     ],
     "data": [

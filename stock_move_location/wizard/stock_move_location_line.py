@@ -87,7 +87,7 @@ class StockMoveLocationWizardLine(models.TransientModel):
                 record.move_quantity, record.max_quantity, rounding) == 1
             move_qty_lt_0 = self._compare(
                 record.move_quantity, 0.0, rounding) == -1
-            if (move_qty_gt_max_qty or move_qty_lt_0):
+            if not self.move_location_wizard_id.force_move and (move_qty_gt_max_qty or move_qty_lt_0):
                 raise ValidationError(_(
                     "Move quantity can not exceed max quantity or be negative"
                 ))

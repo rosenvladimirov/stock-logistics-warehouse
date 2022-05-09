@@ -15,3 +15,13 @@ class StockMove(models.Model):
         copy=False,
         readonly=True,
     )
+
+
+class StockMoveLine(models.Model):
+    _inherit = "stock.move.line"
+
+    invoice_id = fields.Many2one(
+        comodel_name='account.invoice',
+        string='Invoice',
+        copy=False,
+    )

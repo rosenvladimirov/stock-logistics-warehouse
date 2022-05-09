@@ -275,9 +275,12 @@ class AssignManualQuantsLines(models.TransientModel):
                 move.product_id, self.location_id, lot_id=self.lot_id,
                 package_id=self.package_id, owner_id=self.assign_wizard.owner_id and self.assign_wizard.owner_id or self.owner_id,
             )
-            _logger.info("QTY %s=%s:%s:%s:%s" % (available_quantity, move.product_id, self.lot_id, self.package_id, self.assign_wizard.owner_id and self.assign_wizard.owner_id or self.owner_id))
+            # _logger.info("QTY %s=%s:%s:%s:%s" % (available_quantity, move.product_id, self.lot_id, self.package_id, self.assign_wizard.owner_id and self.assign_wizard.owner_id or self.owner_id))
             if float_compare(available_quantity, 0.0, precision_digits=precision_digits) <= 0:
                 return
+            # move.product_id.clear_reservation_single(move, self.location_id, lot_id=self.lot_id,
+            #                                          package_id=self.package_id,
+            #                                          owner_id=self.assign_wizard.owner_id and self.assign_wizard.owner_id or self.owner_id)
             move._update_reserved_quantity(
                 self.qty, available_quantity, self.location_id,
                 lot_id=self.lot_id, package_id=self.package_id,

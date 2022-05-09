@@ -7,13 +7,25 @@
     <field name="arch" type="xml">
       <form>
         <sheet>
-          <div class="oe_button_box" name="button_box"/>
-           <div>
-              <label for="edit_locations">
-                Edit Locations
-              </label>
-              <field name="edit_locations" widget="boolean_toggle"/>
-          </div>
+            <div class="oe_button_box" name="button_box"/>
+            <group>
+                <group>
+                    <div>
+                        <label for="edit_locations">
+                        Edit Locations
+                        </label>
+                        <field name="edit_locations" widget="boolean_toggle"/>
+                    </div>
+                </group>
+                <group>
+                    <div>
+                        <label for="force_move">
+                        Force Save
+                        </label>
+                        <field name="force_move" widget="boolean_toggle"/>
+                    </div>
+                </group>
+            </group>
           <group name="picking_type">
               <field name="picking_type_id"/>
           </group>

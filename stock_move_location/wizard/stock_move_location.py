@@ -72,14 +72,18 @@ class StockMoveLocationWizard(models.TransientModel):
     edit_locations = fields.Boolean(string='Edit Locations',
                                     default=True)
     put_in_package = fields.Boolean(string='Put in package')
+    force_move = fields.Boolean(string='Force move')
 
-    @api.depends('edit_locations')
+    @api.depends('edit_locations', 'force_move')
     def _compute_readonly_locations(self):
         for rec in self:
             rec.origin_location_disable = self.env.context.get(
                 'origin_location_disable', False)
+            if rec.force_move and rec.edit_locations:
+                rec.origin_location_disable = False
             if not rec.edit_locations:
-                rec.origin_location_disable = True
+                if not rec.force_move:
+                    rec.origin_location_disable = True
                 rec.destination_location_disable = True
                 rec.destination_owner_disable = True
 
@@ -221,13 +225,21 @@ class StockMoveLocationWizard(models.TransientModel):
     @api.multi
     def action_move_location(self):
         self.ensure_one()
-        picking = self._create_picking()
-        self._create_moves(picking)
+        if self.force_move:
+            picking = self.with_context(dict(self._context, bypass_reservation_update=True))._create_picking()
+            self.with_context(dict(self._context, bypass_reservation_update=True))._create_moves(picking)
+        else:
+            picking = self._create_picking()
+            self._create_moves(picking)
         if not self.env.context.get("planned"):
             picking.button_validate()
         else:
-            picking.action_confirm()
-            picking.action_assign()
+            if self.force_move:
+                picking.with_context(dict(self._context, bypass_reservation_update=True)).action_confirm()
+                picking.with_context(dict(self._context, bypass_reservation_update=True)).action_assign()
+            else:
+                picking.action_confirm()
+                picking.action_assign()
             # if self.put_in_package and self.product_set_id:
             #     picking.action_split_pset_row()
             # elif self.put_in_package and not self.product_set_id:
