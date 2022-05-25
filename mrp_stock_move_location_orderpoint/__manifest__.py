@@ -17,6 +17,7 @@
     ],
     'data': [
         'wizard/stock_move_location.xml',
+        'wizard/orderpoint_generator_stock_picking_view.xml',
         'wizard/orderpoint_generator_sale_view.xml',
     ],
     'demo': [

@@ -117,6 +117,7 @@ class OrderpointTemplate(models.Model):
             'auto_min_qty', 'auto_min_date_start', 'auto_min_qty_criteria',
             'auto_min_date_end', 'auto_max_date_start', 'auto_max_date_end',
             'auto_max_qty_criteria', 'auto_max_qty', 'week_day', 'partner_id',
+            'mrp_production_ids',
         ]
 
     def _disable_old_instances(self, products):
@@ -191,17 +192,17 @@ class OrderpointTemplate(models.Model):
                     vals = data.copy()
                     vals['product_id'] = product_id.id
                     if record.auto_min_qty:
-                        vals['product_min_qty'] = stock_min_qty.get(
-                            product_id.id, 0)
+                        vals['product_min_qty'] = stock_min_qty.get(product_id.id, 0)
                     if record.auto_max_qty:
-                        vals['product_max_qty'] = stock_max_qty.get(
-                            product_id.id, 0)
-                    if vals['product_max_qty'] == 0.0:
-                        if products_qty.get(product_id):
+                        vals['product_max_qty'] = stock_max_qty.get(product_id.id, 0)
+                    if products_qty.get(product_id):
+                        virtual_qty = product_id.with_context(location=record.location_id.id).virtual_available
+                        if virtual_qty < 0 and products_qty[product_id] >= abs(virtual_qty):
+                            vals['product_max_qty'] = abs(virtual_qty)
+                        elif virtual_qty < 0 and products_qty[product_id] < abs(virtual_qty):
                             vals['product_max_qty'] = products_qty[product_id]
-                        else:
-                            vals['product_max_qty'] = abs(product_id.virtual_available)
-                    orderpoint_model.create(vals)
+                    if vals['product_max_qty'] != 0.0 or vals['product_min_qty'] != 0.0:
+                        orderpoint_model.create(vals)
 
     def create_vendor_auto_orderpoints(self, vendors=None, auto_orderpoint_type='vendor'):
         if vendors is None:

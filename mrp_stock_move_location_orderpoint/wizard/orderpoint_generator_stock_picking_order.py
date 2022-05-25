@@ -27,9 +27,12 @@ class PickingWarehouseGenerator(models.TransientModel):
     @api.multi
     def action_configure(self):
         self.ensure_one()
-        if len(self.picking_ids.ids):
+        picking_ids = self.picking_ids
+        if self._context.get('picking_ids'):
+            picking_ids = self.env['stock.picking'].browse(self._context['picking_ids'])
+        if len(picking_ids.ids):
             res = self.env['stock.warehouse.orderpoint.template'].\
-                search([('stock_picking_id', 'in', self.picking_ids.ids)])
+                search([('stock_picking_id', 'in', picking_ids.ids)])
             orderpoints = self.env['stock.warehouse.orderpoint']
             if res:
                 products_qty = {}
@@ -37,29 +40,31 @@ class PickingWarehouseGenerator(models.TransientModel):
                 for order_template in res.sorted(lambda r: r.stock_picking_id):
                     move_lines = order_template.stock_picking_id.mapped('move_lines')
                     for line in move_lines:
-                        if not products_qty.get(order_template.sale_order_id):
+                        if not products_qty.get(order_template.stock_picking_id):
                             products_qty[order_template.stock_picking_id] = {}
                         if not products_qty[order_template.stock_picking_id].get(line.product_id):
                             products_qty[order_template.stock_picking_id][line.product_id] = 0.0
                         products_qty[order_template.stock_picking_id][line.product_id] += line.product_uom_qty
                     order_template.active = False
-                # _logger.info("PRODUCT QTY %s" % products_qty)
-                for sale_order_id, lines in products_qty.items():
+                _logger.info("PRODUCT QTY %s" % products_qty)
+                for stock_picking_id, lines in products_qty.items():
                     for product in lines.keys():
                         products_ids |= product
                     order_template_new = self.env['stock.warehouse.orderpoint.template']. \
-                        create_sale_order_auto_orderpoints(products_ids, stock_picking_id=sale_order_id)
+                        create_sale_order_auto_orderpoints(products_ids, stock_picking_id=stock_picking_id)
                     order_template_new.auto_generate = False
                     orderpoints |= order_template_new.create_orderpoints(products_ids,
-                                                                         products_qty=products_qty[sale_order_id])
-
+                                                                         products_qty=products_qty[stock_picking_id])
+                force_origins = [x.name for x in picking_ids]
+                if self._context.get('external_force_origins'):
+                    force_origins = self._context['external_force_origins']
                 active_ids = self.env['stock.warehouse.orderpoint'].\
-                    search([('stock_picking_id', 'in', self.picking_ids.ids)])
+                    search([('stock_picking_id', 'in', picking_ids.ids)])
                 make_procurement_orderpoint = self.env['make.procurement.orderpoint'].\
                     with_context(dict(active_ids=active_ids.ids,
                                       active_model='stock.warehouse.orderpoint',
                                       force_recommended_qty=self.populate,
-                                      force_origins=[x.name for x in self.picking_ids])).create({})
+                                      force_origins=force_origins)).create({})
                 make_procurement_orderpoint.make_procurement()
                 active_ids.write({
                     'active': False,

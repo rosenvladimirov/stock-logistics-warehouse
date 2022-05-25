@@ -11,7 +11,7 @@ _logger = logging.getLogger(__name__)
 class BOMStockMoveLocationWizard(models.TransientModel):
     _inherit = "wiz.bom.stock.move.location"
 
-    create_order_point = fields.Boolean('Create direct orderpoint', default=True)
+    create_order_point = fields.Boolean('Create direct order point', default=True)
 
     @api.multi
     def action_move_location(self):

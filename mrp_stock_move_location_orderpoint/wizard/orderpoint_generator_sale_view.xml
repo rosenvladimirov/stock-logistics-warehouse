@@ -12,6 +12,7 @@
                 </group>
                 <group>
                     <field name="populate"/>
+                    <field name="by_pickings"/>
                 </group>
                 <footer>
                     <button name="action_configure" string="Apply" type="object" class="btn-primary"/>
