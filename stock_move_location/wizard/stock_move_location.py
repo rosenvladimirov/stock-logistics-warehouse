@@ -245,7 +245,8 @@ class StockMoveLocationWizard(models.TransientModel):
             # elif self.put_in_package and not self.product_set_id:
                 # prepare for stock_move_location_product_set
                 # picking._put_in_pack()
-            self._action_move_location(self, picking)
+            if self.put_in_package and not self.product_set_id:
+                self._action_move_location(picking)
         self.picking_id = picking
         return self._get_picking_action(picking.id)
 

@@ -83,6 +83,7 @@ class AssignManualQuants(models.TransientModel):
         return {}
 
     @api.onchange('filter_owner_id','filter_package_id', 'filter_location_id')
+    @api.depends('quants_lines')
     def _onchange_filters(self):
         filter_mode = 0
         domain = []

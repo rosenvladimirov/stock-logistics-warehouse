@@ -20,6 +20,7 @@
     "depends": [
         "stock_quant_manual_assign",
         "mrp",
+        "mrp_bom_losses",
         # "sale_product_set",
     ],
     "data": [
