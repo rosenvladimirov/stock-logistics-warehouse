@@ -12,6 +12,7 @@ class OrderPointSaleGenerator(models.TransientModel):
     _description = 'Order Point Generator base on Sale order'
 
     sale_order_ids = fields.Many2many('sale.order', string='Sale orders')
+    analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
     populate = fields.Boolean('Populate')
     by_pickings = fields.Boolean('Only by pickings', default=True)
 
@@ -70,6 +71,8 @@ class OrderPointSaleGenerator(models.TransientModel):
                         products_ids |= product
                     order_template_new = self.env['stock.warehouse.orderpoint.template']. \
                         create_sale_order_auto_orderpoints(products_ids, sale_order_id=sale_order_id)
+                    if self.analytic_account_id and order_template_new.analytic_account_id != self.analytic_account_id:
+                        order_template_new.analytic_account_id = self.analytic_account_id
                     order_template_new.auto_generate = False
                     orderpoints |= order_template_new.create_orderpoints(products_ids,
                                                                          products_qty=products_qty[sale_order_id])

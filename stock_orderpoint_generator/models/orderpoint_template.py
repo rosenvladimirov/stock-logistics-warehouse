@@ -106,6 +106,7 @@ class OrderpointTemplate(models.Model):
     )
     origin = fields.Char('Reference')
     sale_order_id = fields.Many2one('sale.order', 'Sale order')
+    analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
     stock_picking_id = fields.Many2one('stock.picking', 'Stock picking')
     mrp_production_ids = fields.Many2many('mrp.production', string='Manufacture production')
 

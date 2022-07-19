@@ -12,6 +12,7 @@ class PickingWarehouseGenerator(models.TransientModel):
     _description = 'Order Point Generator base on Stock Picking'
 
     picking_ids = fields.Many2many('stock.picking', string='Stock picking')
+    analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
     populate = fields.Boolean('Populate')
 
     @api.model
@@ -46,13 +47,15 @@ class PickingWarehouseGenerator(models.TransientModel):
                             products_qty[order_template.stock_picking_id][line.product_id] = 0.0
                         products_qty[order_template.stock_picking_id][line.product_id] += line.product_uom_qty
                     order_template.active = False
-                _logger.info("PRODUCT QTY %s" % products_qty)
+                # _logger.info("PRODUCT QTY %s" % products_qty)
                 for stock_picking_id, lines in products_qty.items():
                     for product in lines.keys():
                         products_ids |= product
                     order_template_new = self.env['stock.warehouse.orderpoint.template']. \
                         create_sale_order_auto_orderpoints(products_ids, stock_picking_id=stock_picking_id)
                     order_template_new.auto_generate = False
+                    if self.analytic_account_id and order_template_new.analytic_account_id != self.analytic_account_id:
+                        order_template_new.analytic_account_id = self.analytic_account_id
                     orderpoints |= order_template_new.create_orderpoints(products_ids,
                                                                          products_qty=products_qty[stock_picking_id])
                 force_origins = [x.name for x in picking_ids]
