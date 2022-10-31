@@ -33,7 +33,10 @@ class OrderpointTemplate(models.Model):
     product_uom = fields.Many2one(required=False)
     product_min_qty = fields.Float(required=False)
     product_max_qty = fields.Float(required=False)
-
+    analytic_account_id = fields.Many2one(
+        comodel_name='account.analytic.account',
+        string='Analytic Account',
+    )
     auto_min_qty = fields.Boolean(
         string="Auto Minimum",
         help="Auto compute minimum quantity "

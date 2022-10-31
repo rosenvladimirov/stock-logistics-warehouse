@@ -9,6 +9,7 @@
             <tree string="Reordering Rule Templates">
                 <field name="name"/>
                 <field name="warehouse_id" groups="stock.group_stock_multi_locations"/>
+                <field name="analytic_account_id" groups="analytic.group_analytic_accounting"/>
                 <field name="location_id" groups="stock.group_stock_multi_locations"/>
                 <field name="product_min_qty" attrs="{'invisble': [('auto_min_qty', '!=', False)]}"/>
                 <field name="product_max_qty" attrs="{'invisble': [('auto_min_qty', '!=', False)]}"/>
@@ -29,9 +30,11 @@
                 <field name="warehouse_id"/>
                 <field name="location_id" groups="stock.group_stock_multi_locations"/>
                 <field name="company_id" groups="base.group_multi_company"/>
+                <field name="analytic_account_id" groups="analytic.group_analytic_accounting"/>
                 <group expand="0" string="Group By">
                     <filter string="Warehouse" domain="[]"  context="{'group_by':'warehouse_id'}"/>
                     <filter string="Location" domain="[]" context="{'group_by':'location_id'}"/>
+                    <filter string="Animalistic account" domain="[]" context="{'group_by':'analytic_account_id'}"/>
                 </group>
             </search>
         </field>
@@ -60,6 +63,8 @@
                             <field name="sale_order_id" options="{'no_create': True, 'no_create_edit':True}"/>
                             <field name="stock_picking_id" options="{'no_create': True, 'no_create_edit':True}"/>
                             <field name="partner_id" options="{'no_create': True, 'no_create_edit':True}"/>
+                            <field name="analytic_account_id" groups="analytic.group_analytic_accounting"
+                                   options="{'no_create': True, 'no_create_edit':True}"/>
                             <field name="week_day"/>
                         </group>
                     </group>

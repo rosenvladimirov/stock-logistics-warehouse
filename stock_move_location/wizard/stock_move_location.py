@@ -118,6 +118,13 @@ class StockMoveLocationWizard(models.TransientModel):
                               'You should not initiate direct transfers between locations with different owners.\n'
                               'Please, first return the products to the main warehouse and then create a second '
                               'operation from the main warehouse to the final destination!'))
+        if self.origin_location_id:
+            warehouse_id = self.origin_location_id.get_warehouse().id
+            picking_type_id = self.env['stock.picking.type'].search([
+                ('code', '=', 'internal'), ('warehouse_id', '=', warehouse_id)
+            ], limit=1).id
+            if picking_type_id:
+                self.picking_type_id = picking_type_id
         if self.origin_location_id.partner_id:
             self.owner_id = self.origin_location_id.partner_id
             res = {'domain': {'owner_id': [('id', '=', self.origin_location_id.partner_id.id)]}}
@@ -153,12 +160,12 @@ class StockMoveLocationWizard(models.TransientModel):
         return [('usage', '=', 'internal')]
 
     def _create_picking(self):
-        return self.env['stock.picking'].create({
+        return {
             'picking_type_id': self.picking_type_id.id,
             'location_id': self.origin_location_id.id,
             'location_dest_id': self.destination_location_id.id,
             'owner_id': self.owner_id.id,
-        })
+        }
 
     @api.multi
     def group_lines(self):
@@ -226,10 +233,12 @@ class StockMoveLocationWizard(models.TransientModel):
     def action_move_location(self):
         self.ensure_one()
         if self.force_move:
-            picking = self.with_context(dict(self._context, bypass_reservation_update=True))._create_picking()
+            picking_values = self.with_context(dict(self._context, bypass_reservation_update=True))._create_picking()
+            picking = self.env['stock.picking'].create(picking_values)
             self.with_context(dict(self._context, bypass_reservation_update=True))._create_moves(picking)
         else:
-            picking = self._create_picking()
+            picking_values = self._create_picking()
+            picking = self.env['stock.picking'].create(picking_values)
             self._create_moves(picking)
         if not self.env.context.get("planned"):
             picking.button_validate()

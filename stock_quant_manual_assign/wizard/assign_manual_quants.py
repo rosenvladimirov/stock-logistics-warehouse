@@ -26,7 +26,8 @@ class AssignManualQuants(models.TransientModel):
             if float_compare(record.lines_qty, record.move_id.product_qty,
                              precision_digits=precision_digits) > 0:
                 raise UserError(
-                    _('Quantity is higher than the needed one'))
+                    _('Quantity is higher than the needed one.\n%s' %
+                      record.move_id.product_id.display_name))
 
     @api.depends('move_id', 'quants_lines', 'quants_lines.qty')
     def _compute_qties(self):
@@ -258,12 +259,12 @@ class AssignManualQuantsLines(models.TransientModel):
             )
             if float_compare(record.qty, record.quant_id.quantity - reserved,
                              precision_digits=precision_digits) > 0:
+                names = '-'.join([x.display_name for x in move_lines.mapped('product_id')])
                 raise UserError(
                     _('Selected line quantity is higher than the available '
                       'one. Maybe an operation with this product has been '
                       'done meanwhile or you have manually increased the '
-                      'suggested value.')
-                )
+                      'suggested value.\n%s' % names))
 
     def _assign_quant_line(self):
         self.ensure_one()
