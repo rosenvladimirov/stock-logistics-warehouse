@@ -82,19 +82,21 @@ class ResPartner(models.Model):
     @api.multi
     def _create_main_location(self, usage):
         self.ensure_one()
-
+        company = self.company_id
+        if not company:
+            company = self.env.user.company_id
         parent = (
             self.get_main_location(usage) or
-            self.company_id.get_default_location(usage)
+            company.get_default_location(usage)
         )
 
         return self.env['stock.location'].create({
             'name': self.name,
             'usage': usage,
-            'partner_id': self.id,
-            'company_id': self.company_id.id,
+            #'partner_id': self.id,
+            'company_id': False,
             'location_id': parent.id,
-            'main_partner_location': True,
+            #'main_partner_location': True,
         })
 
     @api.one

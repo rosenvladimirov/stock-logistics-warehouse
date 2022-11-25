@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<odoo>
+    <data>
+        <record id="view_company_partner_location_form" model="ir.ui.view">
+            <field name="name">view.company.partner.location.form</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="partner_location_auto_create.view_company_partner_location_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='logistics']" position="inside">
+                    <group name="consignment_customer_supplier_location" string="Customer &amp; Supplier consignment default location">
+                        <field name="default_customer_consignment_location"/>
+                        <field name="default_supplier_consignment_location"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

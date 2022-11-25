@@ -1,0 +1,38 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* stock_autoprint_app
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 11.0+e-20190711\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-08-01 06:49+0000\n"
+"PO-Revision-Date: 2019-08-01 06:49+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: stock_autoprint_app
+#: model:ir.ui.menu,name:stock_autoprint_app.menu_package_category_in_config_stock
+msgid "Configuration"
+msgstr "Διαμόρφωση"
+
+#. module: stock_autoprint_app
+#: model:ir.ui.menu,name:stock_autoprint_app.menu_stock_package_inventory_control
+msgid "Master Data"
+msgstr "Βασικά Δεδομένα"
+
+#. module: stock_autoprint_app
+#: model:ir.ui.menu,name:stock_autoprint_app.menu_package_category_form
+msgid "Package Tags"
+msgstr "Ετικέτες Πακέτων"
+
+#. module: stock_autoprint_app
+#: model:ir.ui.menu,name:stock_autoprint_app.menu_packages
+#: model:ir.ui.menu,name:stock_autoprint_app.packages_menu_root
+msgid "Packages"
+msgstr "Συσκευασίες"
+

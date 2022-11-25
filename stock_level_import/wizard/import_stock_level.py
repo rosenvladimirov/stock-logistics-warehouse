@@ -23,8 +23,7 @@ class StockLevelImport(models.TransientModel):
 
     stock_level_data = fields.Binary(string='File', required=True)
     stock_level_fname = fields.Char(string='Filename')
-    lines = fields.Binary(
-        compute='_compute_lines', string='Input Lines', required=True)
+    lines = fields.Text(string='Input Lines', required=True)
     dialect = fields.Binary(
         compute='_compute_dialect', string='Dialect', required=True)
     csv_separator = fields.Selection(
@@ -43,39 +42,49 @@ class StockLevelImport(models.TransientModel):
 
     @api.model
     def _default_codepage(self):
-        return 'Windows-1252'
+        return 'utf-8'
 
     @api.one
     @api.depends('stock_level_data')
     def _compute_lines(self):
         if self.stock_level_data:
-            _logger.info("Data %s" % self.stock_level_data)
-            lines = base64.decodestring(self.stock_level_data)
+            _logger.info("Lines %s" % self.stock_level_data)
+            if not isinstance(self.stock_level_data, (bytes, bytearray)):
+                stock_level_data = bytes(self.stock_level_data, self.codepage)
+            else:
+                stock_level_data = self.stock_level_data
+            lines = base64.decodestring(stock_level_data)
             # convert windows & mac line endings to unix style
-            self.lines = lines.replace('\r\n', '\n').replace('\r', '\n')
+            return lines.decode(self.codepage).replace('\r\n', '\n').replace('\r', '\n')
+        else:
+            return False
 
     @api.one
-    @api.depends('lines', 'csv_separator')
+    @api.depends('lines', 'stock_level_data', 'csv_separator')
     def _compute_dialect(self):
-        if self.lines:
+        lines = self._compute_lines()[0]
+        _logger.info("Lines %s" % lines)
+        if lines:
+            _logger.info("Lines %s" % lines)
             try:
                 self.dialect = csv.Sniffer().sniff(
-                    self.lines[:128], delimiters=';,')
+                    lines[:128], delimiters=';,')
             except:
                 # csv.Sniffer is not always reliable
                 # in the detection of the delimiter
                 self.dialect = csv.Sniffer().sniff(
                     '"header 1";"header 2";\r\n')
-                if ',' in self.lines[128]:
+                if ',' in lines[128]:
                     self.dialect.delimiter = ','
-                elif ';' in self.lines[128]:
+                elif ';' in lines[128]:
                     self.dialect.delimiter = ';'
         if self.csv_separator:
             self.dialect.delimiter = str(self.csv_separator)
 
     @api.onchange('stock_level_data')
     def _onchange_stock_level_data(self):
-        if self.lines:
+        lines = self._compute_lines()[0]
+        if lines:
             self.csv_separator = self.dialect.delimiter
             if self.csv_separator == ';':
                 self.decimal_separator = ','
@@ -87,15 +96,15 @@ class StockLevelImport(models.TransientModel):
 
     def _remove_leading_lines(self, lines):
         """ remove leading blank or comment lines """
-        input = io.StringIO(lines)
+        input = io.BytesIO(bytes(lines, self.codepage))
         header = False
         while not header:
-            ln = input.next()
+            ln = input.readline()
             if not ln or ln and ln[0] in [self.csv_separator, '#']:
                 continue
             else:
                 ln_lower = ln.lower()
-                ln_set = set(ln_lower.split(self.csv_separator))
+                ln_set = set(ln_lower.split(bytes(self.csv_separator, self.codepage)))
                 valid = ln_set.intersection(self._input_fields())
                 if not valid:
                     continue
@@ -370,18 +379,18 @@ class StockLevelImport(models.TransientModel):
 
     @api.multi
     def stock_level_import(self):
-
+        lines = self._compute_lines()[0]
         time_start = time.time()
         self._err_log = ''
         inventory = self.env['stock.inventory'].browse(
             self._context['active_id'])
         self._get_orm_fields()
-        lines, header = self._remove_leading_lines(self.lines)
+        lines, header = self._remove_leading_lines(lines)
         header_fields = csv.reader(
-            io.StringIO(header), dialect=self.dialect).next()
+            io.BytesIO(bytes(header, self.codepage)), dialect=self.dialect).next()
         self._header_fields = self._process_header(header_fields)
         reader = csv.DictReader(
-            io.StringIO(lines), fieldnames=self._header_fields,
+            io.BytesIO(bytes(lines, self.codepage)), fieldnames=self._header_fields,
             dialect=self.dialect)
 
         lines = []
