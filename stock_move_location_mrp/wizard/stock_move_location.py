@@ -33,6 +33,7 @@ class StockMoveLocationWizard(models.TransientModel):
             res.update({
                 'production_ids': [(6, False, self.production_ids.ids)]
             })
+        return res
 
     def _get_move_values(self, picking, lines):
         res = super(StockMoveLocationWizard, self)._get_move_values(picking, lines)
