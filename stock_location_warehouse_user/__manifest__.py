@@ -11,6 +11,8 @@
     'website': 'https://github.com/rosenvladimirov/stock-logistics-warehouse',
     'depends': [
         'stock',
+        'sale_stock',
+        'sale',
     ],
     'data': [
         'views/stock_picking_views.xml',

@@ -11,11 +11,6 @@ class Picking(models.Model):
     _inherit = "stock.picking"
 
     user_id = fields.Many2one('res.users', string='Warehouseperson', index=True, track_visibility='onchange', default=lambda self: self.env.user)
-    #partner_ordered_id = fields.Many2one('res.partner', string='Ordering', readonly=True,
-    #                                    states={'draft': [('readonly', False)], 'waiting': [('readonly', False)], 'confirmed': [('readonly', False)]},
-    #                                    help="Partner for current picking.")
-    #consignment_use = fields.Boolean('Consignment')
-
 
     @api.multi
     def button_validate(self):
