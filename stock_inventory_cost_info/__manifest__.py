@@ -10,6 +10,8 @@
     "category": "Warehouse Management",
     "depends": [
         "stock",
+        "stock_account",
+        # "account_recalculate_stock_move",
     ],
     "data": [
         "views/stock_inventory_views.xml",

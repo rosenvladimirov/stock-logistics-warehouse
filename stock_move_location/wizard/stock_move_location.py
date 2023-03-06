@@ -244,11 +244,15 @@ class StockMoveLocationWizard(models.TransientModel):
             picking.button_validate()
         else:
             if self.force_move:
-                picking.with_context(dict(self._context, bypass_reservation_update=True)).action_confirm()
-                picking.with_context(dict(self._context, bypass_reservation_update=True)).action_assign()
+                picking.\
+                    with_context(dict(self._context, bypass_reservation_update=True, block_putaway_strategy=True)).\
+                    action_confirm()
+                picking.\
+                    with_context(dict(self._context, bypass_reservation_update=True, block_putaway_strategy=True)).\
+                    action_assign()
             else:
                 picking.action_confirm()
-                picking.action_assign()
+                picking.with_context(dict(self._context, block_putaway_strategy=True)).action_assign()
             # if self.put_in_package and self.product_set_id:
             #     picking.action_split_pset_row()
             # elif self.put_in_package and not self.product_set_id:

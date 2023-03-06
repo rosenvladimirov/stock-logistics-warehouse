@@ -13,8 +13,8 @@ class StockPickingImportMrp(models.TransientModel):
     _description = 'Import mrp stock move in picking'
     _inherit = ['barcodes.barcode_events_mixin']
 
-    import_production_name = fields.Char('From picking', required=True)
-    import_production_id = fields.Many2one('stock.picking', 'From picking', ondelete='restrict')
+    import_production_name = fields.Char('From MRP Production', required=True)
+    import_production_id = fields.Many2one('mrp.production', 'From MRP Production', ondelete='restrict')
     package_id = fields.Many2one('stock.quant.package', 'Package', help='The package containing this quant')
 
     def on_barcode_scanned(self, barcode):

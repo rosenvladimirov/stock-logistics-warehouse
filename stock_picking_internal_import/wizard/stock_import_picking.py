@@ -14,8 +14,8 @@ class StockPickingInternalImport(models.TransientModel):
     _inherit = ['barcodes.barcode_events_mixin']
 
     import_picking_name = fields.Char('From picking', required=True)
-    import_picking_id = fields.Many2one('stock.picking', 'From picking', ondelete='restrict', compute_sudo=True)
-    package_id = fields.Many2one('stock.quant.package', 'Package', help='The package containing this quant', compute_sudo=True)
+    import_picking_id = fields.Many2one('stock.picking', 'From picking', ondelete='restrict')
+    package_id = fields.Many2one('stock.quant.package', 'Package', help='The package containing this quant')
 
     def on_barcode_scanned(self, barcode):
         self.import_picking_name = barcode
