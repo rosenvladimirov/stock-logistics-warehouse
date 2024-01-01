@@ -1,0 +1,18 @@
+<odoo>
+    <template id="report_accepted_delivery_document" inherit_id="report_accepted_delivery.report_accepted_delivery_document">
+        <xpath expr='//t[@t-if="o.state == &apos;done&apos;"]' position="before">
+            <t t-if="o.picking_type_id.code=='incoming' and o.location_id.out_partner_id and not o.location_id.out_address_partner_id">
+                <t t-set="sender" t-value="o.location_id.out_partner_id"/>
+            </t>
+            <t t-if="o.picking_type_id.code=='outgoing' and o.location_dest_id.out_partner_id and not o.location_dest_id.out_address_partner_id">
+                <t t-set="recipient" t-value="o.location_dest_id.out_partner_id"/>
+            </t>
+            <t t-if="o.picking_type_id.code=='incoming' and o.location_id.out_address_partner_id">
+                <t t-set="sender" t-value="o.location_id.out_address_partner_id"/>
+            </t>
+            <t t-if="o.picking_type_id.code=='outgoing' and o.location_dest_id.out_address_partner_id">
+                <t t-set="recipient" t-value="o.location_dest_id.out_address_partner_id"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>
