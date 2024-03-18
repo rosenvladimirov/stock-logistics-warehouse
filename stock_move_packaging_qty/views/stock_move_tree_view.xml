@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<data>
+<odoo>
     <record id="view_move_extra_tree" model="ir.ui.view">
         <field name="name">view.move.extra.tree</field>
         <field name="model">stock.move</field>
@@ -21,4 +21,4 @@
             </field>
         </field>
     </record>
-</data>
+</odoo>

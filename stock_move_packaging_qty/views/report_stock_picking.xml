@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Copyright 2023 Moduon Team S.L.
      License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0) -->
-<data>
+<odoo>
     <template id="report_picking" inherit_id="stock.report_picking">
         <xpath expr="//span[@t-field='ml.product_uom_id']" position="after">
             <div
@@ -41,4 +41,4 @@
             </div>
         </xpath>
     </template>
-</data>
+</odoo>
