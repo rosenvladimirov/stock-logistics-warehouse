@@ -1,163 +1,169 @@
 # Copyright 2019 ForgeFlow S.L. (https://www.forgeflow.com)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
+from odoo import Command
 from odoo.tests.common import TransactionCase
 
 
 class TestAccountMoveLineStockInfo(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.product_model = self.env["product.product"]
-        self.product_ctg_model = self.env["product.category"]
-        self.account_model = self.env["account.account"]
-        self.stock_picking_model = self.env["stock.picking"]
-        self.res_users_model = self.env["res.users"]
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.product_model = cls.env["product.product"]
+        cls.product_ctg_model = cls.env["product.category"]
+        cls.account_model = cls.env["account.account"]
+        cls.stock_picking_model = cls.env["stock.picking"]
+        cls.res_users_model = cls.env["res.users"]
 
-        self.location_stock = self.env.ref("stock.stock_location_stock")
-        self.location_supplier = self.env.ref("stock.stock_location_suppliers")
-        self.location_customer = self.env.ref("stock.stock_location_customers")
-        self.company = self.env.ref("base.main_company")
-        self.picking_type_in = self.env.ref("stock.picking_type_in")
-        self.picking_type_out = self.env.ref("stock.picking_type_out")
-        self.group_stock_manager = self.env.ref("stock.group_stock_manager")
-        self.group_account_invoice = self.env.ref("account.group_account_invoice")
-        self.group_account_manager = self.env.ref("account.group_account_manager")
+        cls.location_stock = cls.env.ref("stock.stock_location_stock")
+        cls.location_supplier = cls.env.ref("stock.stock_location_suppliers")
+        cls.location_customer = cls.env.ref("stock.stock_location_customers")
+        cls.company = cls.env.ref("base.main_company")
+        cls.picking_type_in = cls.env.ref("stock.picking_type_in")
+        cls.picking_type_out = cls.env.ref("stock.picking_type_out")
+        cls.group_stock_manager = cls.env.ref("stock.group_stock_manager")
+        cls.group_account_invoice = cls.env.ref("account.group_account_invoice")
+        cls.group_account_manager = cls.env.ref("account.group_account_manager")
 
-        # Create account for Goods Received Not Invoiced
-        acc_type = "equity"
-        name = "Goods Received Not Invoiced"
-        code = "grni"
-        self.account_grni = self._create_account(acc_type, name, code, self.company)
-
-        # Create account for Cost of Goods Sold
-        acc_type = "expense"
-        name = "Cost of Goods Sold"
-        code = "cogs"
-        self.account_cogs = self._create_account(acc_type, name, code, self.company)
-        # Create account for Inventory
-        acc_type = "asset_current"
-        name = "Inventory"
-        code = "inventory"
-        self.account_inventory = self._create_account(
-            acc_type, name, code, self.company
+        cls.account_grni = cls._create_account(
+            "liability_current", "Goods Received Not Invoiced", "AMLSI1"
         )
-        # Create Product
-        self.product = self._create_product()
+        cls.account_cogs = cls._create_account(
+            "expense", "Cost of Goods Sold", "AMLSI2"
+        )
+        cls.account_inventory = cls._create_account(
+            "asset_current", "Inventory", "AMLSI3"
+        )
+        # В 19 запис от склада има само при сметка на локацията
+        cls.location_supplier.valuation_account_id = cls.account_grni
+        cls.location_customer.valuation_account_id = cls.account_cogs
+        if not cls.company.account_stock_journal_id:
+            cls.company.account_stock_journal_id = cls.env["account.journal"].create(
+                {
+                    "name": "Inventory Valuation",
+                    "code": "AMLSI",
+                    "type": "general",
+                    "company_id": cls.company.id,
+                }
+            )
 
-        # Create users
-        self.stock_manager = self._create_user(
-            "stock_manager",
-            [self.group_stock_manager, self.group_account_invoice],
-            self.company,
+        product_ctg = cls.product_ctg_model.create(
+            {
+                "name": "test_product_ctg",
+                "property_valuation": "real_time",
+                "property_cost_method": "standard",
+                "property_stock_valuation_account_id": cls.account_inventory.id,
+            }
         )
-        self.account_invoice = self._create_user(
-            "account_invoice", [self.group_account_invoice], self.company
+        cls.product = cls._create_product("test_product", product_ctg)
+        cls.product_2 = cls._create_product("test_product_2", product_ctg)
+
+        cls.stock_manager = cls._create_user(
+            "stock_manager", cls.group_stock_manager | cls.group_account_invoice
         )
-        self.account_manager = self._create_user(
-            "account_manager", [self.group_account_manager], self.company
+        cls.account_invoice = cls._create_user(
+            "account_invoice", cls.group_account_invoice
+        )
+        cls.account_manager = cls._create_user(
+            "account_manager", cls.group_account_manager
         )
 
-    def _create_user(self, login, groups, company):
-        """Create a user."""
-        group_ids = [group.id for group in groups]
-        user = self.res_users_model.with_context(**{"no_reset_password": True}).create(
+    @classmethod
+    def _create_user(cls, login, groups):
+        return cls.res_users_model.with_context(no_reset_password=True).create(
             {
                 "name": "Test User",
                 "login": login,
                 "password": "demo",
                 "email": "test@yourcompany.com",
-                "company_id": company.id,
-                "company_ids": [(4, company.id)],
-                "groups_id": [(6, 0, group_ids)],
+                "company_id": cls.company.id,
+                "company_ids": [Command.set(cls.company.ids)],
+                "group_ids": [Command.set(groups.ids)],
             }
         )
-        return user.id
 
-    def _create_account(self, acc_type, name, code, company):
-        """Create an account."""
-        account = self.account_model.create(
+    @classmethod
+    def _create_account(cls, acc_type, name, code):
+        return cls.account_model.create(
             {
                 "name": name,
                 "code": code,
                 "account_type": acc_type,
-                "company_ids": [(6, 0, company.ids)],
+                "company_ids": [Command.set(cls.company.ids)],
             }
         )
-        return account
 
-    def _create_product(self):
-        """Create a Product."""
-        product_ctg = self.product_ctg_model.create(
+    @classmethod
+    def _create_product(cls, name, categ):
+        return cls.product_model.create(
             {
-                "name": "test_product_ctg",
-                "property_valuation": "real_time",
-                "property_stock_account_input_categ_id": self.account_grni.id,
-                "property_stock_account_output_categ_id": self.account_cogs.id,
-                "property_stock_valuation_account_id": self.account_inventory.id,
-            }
-        )
-        product = self.product_model.create(
-            {
-                "name": "test_product",
-                "categ_id": product_ctg.id,
+                "name": name,
+                "categ_id": categ.id,
                 "type": "consu",
                 "is_storable": True,
                 "standard_price": 1.0,
                 "list_price": 1.0,
             }
         )
-        return product
 
-    def _create_picking(self, picking_type, location, location_dest):
-        picking = self.stock_picking_model.with_user(self.stock_manager).create(
+    def _create_picking(self, picking_type, location, location_dest, products):
+        return self.stock_picking_model.with_user(self.stock_manager).create(
             {
                 "picking_type_id": picking_type.id,
                 "location_id": location.id,
                 "location_dest_id": location_dest.id,
                 "move_ids": [
-                    (
-                        0,
-                        0,
+                    Command.create(
                         {
-                            "name": "Test move",
-                            "product_id": self.product.id,
-                            "product_uom": self.product.uom_id.id,
+                            "product_id": product.id,
+                            "product_uom": product.uom_id.id,
                             "product_uom_qty": 3,
                             "location_id": location.id,
                             "location_dest_id": location_dest.id,
                             "price_unit": 10,
-                        },
+                        }
                     )
+                    for product in products
                 ],
             }
         )
-        return picking
+
+    def _validate(self, picking):
+        picking.action_confirm()
+        for move in picking.move_ids:
+            move.quantity = 1
+            move.picked = True
+        picking._action_done()
 
     def test_account_move_line_stock_move(self):
-        """Test that processing an incoming picking the account moves
-        generated by the picking moves will contain the stock move.
+        """Processing incoming and outgoing pickings, the journal items
+        generated by the stock moves contain their stock move.
         """
         picking_in = self._create_picking(
-            self.picking_type_in, self.location_supplier, self.location_stock
+            self.picking_type_in,
+            self.location_supplier,
+            self.location_stock,
+            self.product | self.product_2,
         )
-        picking_in.action_confirm()
-        picking_in.move_ids.quantity = 1
-        picking_in.move_ids.picked = True
-        picking_in._action_done()
+        self._validate(picking_in)
 
-        account_move_line = False
+        # Ядрото слага двете движения в един запис
+        self.assertEqual(len(picking_in.move_ids.account_move_id), 1)
+        account_move_line = self.env["account.move.line"]
         for move in picking_in.move_ids:
             self.assertEqual(len(move.account_move_line_ids), 2)
-            for aml in move.account_move_line_ids:
-                account_move_line = aml
+            self.assertEqual(move.account_move_line_ids.move_id, move.account_move_id)
+            self.assertEqual(move.account_move_line_ids.product_id, move.product_id)
+            account_move_line = move.account_move_line_ids[:1]
 
         picking_out = self._create_picking(
-            self.picking_type_out, self.location_supplier, self.location_stock
+            self.picking_type_out,
+            self.location_stock,
+            self.location_customer,
+            self.product,
         )
-        picking_out.action_confirm()
-        picking_out.move_ids.quantity = 1
-        picking_out.move_ids.picked = True
-        picking_out._action_done()
+        self._validate(picking_out)
 
         for move in picking_out.move_ids:
             self.assertEqual(len(move.account_move_line_ids), 2)
